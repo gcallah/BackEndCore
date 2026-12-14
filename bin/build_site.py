@@ -25,7 +25,7 @@ AUTHOR_URL = 'https://gcallah.github.io/'
 # Page order, slug, package dir, title, one-line summary, overview HTML.
 PACKAGES = [
     ('api', 'api', 'api — the Flask REST API',
-     'Flask-RESTX namespaces exposing users, security and text over HTTP.',
+     'Flask-RESTX namespaces exposing users, security and site text over HTTP.',
      """
 <p>This package builds the HTTP layer with
 <a href="https://flask-restx.readthedocs.io/">Flask-RESTX</a>. Each module
@@ -52,14 +52,16 @@ start.</p>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
+<tr><td>GET</td><td><code>/Text/fields</code></td><td>Describes the fields of a text record.</td></tr>
+<tr><td>GET</td><td><code>/Text/form</code></td><td>Describes the form for adding, querying or updating text.</td></tr>
+<tr><td>GET</td><td><code>/Text/read</code></td><td>Returns all text blocks as a dict keyed by title.</td></tr>
+<tr><td>PUT</td><td><code>/Text/update/&lt;title&gt;</code></td><td>Creates or replaces a text block. The <code>edit_text</code> security protocol must permit the update.</td></tr>
+<tr><td>DELETE</td><td><code>/Text/delete/&lt;title&gt;</code></td><td>Deletes a text block. The <code>edit_text</code> security protocol must permit the delete.</td></tr>
 <tr><td>GET</td><td><code>/swagger.json</code>, <code>/</code></td><td>OpenAPI spec and Swagger UI.</td></tr>
 </tbody>
 </table>
-<p class="note"><code>api/text.py</code> defines a <code>text</code> namespace
-(fields, form, read, update, delete). The test server doesn't register it; an
-application that wants it adds it with <code>api.add_namespace</code>.
-<code>api/common.py</code> holds request helpers (argument parsing and reading
-the auth key from headers) that every namespace shares.</p>
+<p class="note"><code>api/common.py</code> holds request helpers (argument
+parsing and reading the auth key from headers) that every namespace shares.</p>
 
 <h3>Running it</h3>
 <pre>./local.sh          # remote MongoDB, port 8000
@@ -227,7 +229,7 @@ to describe the API in Swagger.</li>
 such as "About" and help pages. Records are keyed by title, and updates record
 the editor. It follows the same <code>fields</code> / <code>form</code> /
 <code>query</code> pattern as <a href="templates.html">templates</a>.
-<code>api/text.py</code> exposes it over HTTP.</p>
+<code>api/text.py</code> exposes it over HTTP under <code>/Text</code> (see <a href="api.html">api</a>).</p>
 """),
     ('users', 'users', 'users — user accounts',
      'User records, sign-up, login, edit groups and report recipients.',
