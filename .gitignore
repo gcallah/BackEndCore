@@ -168,3 +168,6 @@ cython_debug/
 # Paradev per-workspace state
 .paradev/port
 .paradev/config.local.json
+
+# SQLite files created by test runs
+*.db
