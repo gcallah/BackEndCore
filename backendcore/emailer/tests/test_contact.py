@@ -1,4 +1,5 @@
 import random
+from datetime import datetime
 from unittest.mock import Mock, patch
 
 import backendcore.data.db_connect as dbc
@@ -67,7 +68,9 @@ def test_add_contact_to_db_stores_request():
         assert stored[0][ct.EMAIL] == TEST_EMAIL
         assert stored[0][ct.MESSAGE] == TEST_MESSAGE
         assert stored[0][ct.PROJECT] == TEST_PROJECT
-        assert stored[0][ct.RECEIVED]
+        # The same form from MongoDB or SQL: an ISO UTC string.
+        assert stored[0][ct.RECEIVED].endswith('Z')
+        datetime.fromisoformat(stored[0][ct.RECEIVED].replace('Z', ''))
     finally:
         _delete_contacts(subject)
 
@@ -110,3 +113,16 @@ def test_process_contact_form_emails_when_store_fails(mock_store,
                                                       mock_send):
     ct.process_contact_form(TEST_EMAIL, TEST_SUBJECT, TEST_MESSAGE)
     mock_send.assert_called_once()
+
+
+def test_fetch_contacts_oldest_first():
+    subjects = [_unique_subject() for _ in range(3)]
+    try:
+        for subject in subjects:
+            ct.add_contact_to_db(TEST_EMAIL, subject, TEST_MESSAGE)
+        mine = [c[ct.SUBJECT] for c in ct.fetch_contacts()
+                if c[ct.SUBJECT] in subjects]
+        assert mine == subjects
+    finally:
+        for subject in subjects:
+            _delete_contacts(subject)

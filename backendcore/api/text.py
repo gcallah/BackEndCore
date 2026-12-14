@@ -59,17 +59,9 @@ def _check_permitted(request, action):
     """
     Raise Forbidden unless the edit-text protocol permits `action`.
     Returns the editor's user id.
-    Missing credentials make `is_permitted()` raise ValueError: that is
-    a refusal, not a server error.
     """
     editor, auth_key = _get_user_info(request)
-    try:
-        permitted = sm.is_permitted(PROTOCOL_NM, action, user_id=editor,
-                                    auth_key=auth_key)
-    except ValueError:
-        permitted = False
-    if not permitted:
-        raise wz.Forbidden('Action not permitted.')
+    acmn.check_permitted(PROTOCOL_NM, action, editor, auth_key)
     return editor
 
 

@@ -53,6 +53,7 @@ start.</p>
 <tr><td>GET, DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists, or deletes one (auth key required).</td></tr>
 <tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
+<tr><td>GET</td><td><code>/UserData/contact/read</code></td><td>Lists stored contact requests, oldest first. Requires an auth key that the <code>read_contacts</code> security protocol permits to read; otherwise 403.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
 <tr><td>GET</td><td><code>/Text/fields</code></td><td>Describes the fields of a text record.</td></tr>
@@ -71,7 +72,7 @@ parsing and reading the auth key from headers) that every namespace shares.</p>
 ./all_local.sh      # local MongoDB
 DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 
-<p class="tests">Tests: 39 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 43 test functions in 6 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="__init__">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>
@@ -109,6 +110,12 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 </dd>
 <dt><span class="kind">def</span> <code>get_req_headers(request)</code></dt>
 <dd>
+</dd>
+<dt><span class="kind">def</span> <code>user_from_auth_key(request)</code></dt>
+<dd>Returns (user_id, auth_key) from the request's auth-key header. Either may be None. Safe for requests without a JSON body.
+</dd>
+<dt><span class="kind">def</span> <code>check_permitted(protocol, action, user_id, auth_key)</code></dt>
+<dd>Raise Forbidden unless security protocol `protocol` permits `action`. Missing credentials, or a protocol that isn't set up, make `is_permitted()` raise ValueError: that is a refusal, not a server error.
 </dd>
 </dl>
 </section>
@@ -249,6 +256,12 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dd>Get the form to make a contact request
 <ul class="methods">
 <li><code>.get()</code> — Get the form to make a contact request</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>ContactRead</code></dt>
+<dd>Lists stored contact requests. Protected: the read_contacts security protocol must permit READ for the caller's auth key.
+<ul class="methods">
+<li><code>.get()</code> — Returns all stored contact requests, oldest first.</li>
 </ul>
 </dd>
 </dl>

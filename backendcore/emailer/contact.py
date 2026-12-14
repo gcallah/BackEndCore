@@ -2,11 +2,13 @@
 The contact form: store each request, then email it to sales.
 """
 import logging
+from datetime import datetime
 from typing import Optional
 
 import backendcore.common.time_fmts as tfmt
 import backendcore.data.db_connect as dbc
 from backendcore.common.clients import get_client_db, get_sales_email
+from backendcore.security.utils import naive_dt_from_db
 
 from backendcore.emailer.api_send import send_mail
 
@@ -48,12 +50,22 @@ def add_contact_to_db(email: str,
 
 def fetch_contacts() -> list:
     """
-    All stored contact requests (empty if this client has no database).
+    All stored contact requests, oldest first (empty if this client has
+    no database). `received` comes back as an ISO 8601 UTC string ending
+    in 'Z', whichever database stored it.
     """
     db_nm = get_client_db()
     if not db_nm:
         return []
-    return dbc.read(db_nm, CONTACT_COLLECT, no_id=True)
+    timed = []
+    for contact in dbc.read(db_nm, CONTACT_COLLECT, no_id=True):
+        received = None
+        if contact.get(RECEIVED):
+            received = naive_dt_from_db(time_rec=contact[RECEIVED])
+            contact[RECEIVED] = received.isoformat() + 'Z'
+        timed.append((received or datetime.min, contact))
+    timed.sort(key=lambda pair: pair[0])
+    return [contact for _, contact in timed]
 
 
 def send_contact_email(email: str,

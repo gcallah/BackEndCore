@@ -3,6 +3,8 @@ Common functions for API handling.
 """
 from os import getenv
 
+import werkzeug.exceptions as wz
+
 from backendcore.api.constants import (
     USER_ID,
 )
@@ -12,6 +14,8 @@ from backendcore.common.constants import (
     AUTH,
 )
 
+import backendcore.security.sec_manager as sm
+from backendcore.security.constants import NOT_PERMITTED
 import backendcore.users.query as uqry
 
 GET_FROM_JSON = ['POST', 'PUT', 'PATCH']
@@ -101,3 +105,29 @@ def signup_requires_phone():
 
 def get_req_headers(request):
     return dict(request.headers)
+
+
+def user_from_auth_key(request):
+    """
+    Returns (user_id, auth_key) from the request's auth-key header.
+    Either may be None. Safe for requests without a JSON body.
+    """
+    auth_key = get_auth_key_from_request(request)
+    user_id = uqry.fetch_id_by_auth_key(auth_key) if auth_key else None
+    return user_id, auth_key
+
+
+def check_permitted(protocol: str, action: str, user_id, auth_key) -> None:
+    """
+    Raise Forbidden unless security protocol `protocol` permits `action`.
+    Missing credentials, or a protocol that isn't set up, make
+    `is_permitted()` raise ValueError: that is a refusal, not a server
+    error.
+    """
+    try:
+        permitted = sm.is_permitted(protocol, action, user_id=user_id,
+                                    auth_key=auth_key)
+    except ValueError:
+        permitted = False
+    if not permitted:
+        raise wz.Forbidden(NOT_PERMITTED)

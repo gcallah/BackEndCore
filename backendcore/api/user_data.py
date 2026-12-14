@@ -13,6 +13,7 @@ from backendcore.api.constants import (
     CONTACT,
     FORM,
     LOGIN,
+    READ,
     RESET_PW,
     SIGNUP,
     USER_DATA,
@@ -23,7 +24,7 @@ from backendcore.common.constants import (
     PHONE,
     AUTH_KEY,
 )
-from backendcore.emailer.contact import process_contact_form
+from backendcore.emailer.contact import fetch_contacts, process_contact_form
 from backendcore.emailer.user_email import normalize_email
 import backendcore.emailer.contact_form as ctf
 from backendcore.emailer.contact_form import (
@@ -34,6 +35,8 @@ from backendcore.emailer.contact_form import (
 import backendcore.emailer.pw_reset as pwr
 import backendcore.security.auth_key as ak
 import backendcore.security.password as pw
+import backendcore.security.sec_manager as sm
+from backendcore.security.constants import READ_CONTACTS
 import backendcore.security.settings as secset
 import backendcore.users.login as lgn
 import backendcore.users.query as uqry
@@ -323,3 +326,24 @@ class ContactForm(Resource):
         Get the form to make a contact request
         """
         return {CONTACT_FORM: ctf.get_form()}
+
+
+CONTACTS = 'Contact requests'
+
+
+@api.route(f'/{CONTACT}/{READ}')
+@api.expect(parser)
+class ContactRead(Resource):
+    """
+    Lists stored contact requests. Protected: the read_contacts security
+    protocol must permit READ for the caller's auth key.
+    """
+    @api.response(HTTPStatus.OK.value, 'Success')
+    @api.response(HTTPStatus.FORBIDDEN.value, 'Action not permitted')
+    def get(self):
+        """
+        Returns all stored contact requests, oldest first.
+        """
+        user_id, auth_key = acmn.user_from_auth_key(request)
+        acmn.check_permitted(READ_CONTACTS, sm.READ, user_id, auth_key)
+        return {CONTACTS: fetch_contacts()}
