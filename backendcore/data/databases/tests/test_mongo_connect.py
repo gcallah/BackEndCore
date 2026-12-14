@@ -1,6 +1,7 @@
 """
 This module tests our code for managing API categories.
 """
+import os
 import random
 from copy import deepcopy
 
@@ -8,6 +9,14 @@ import pytest
 import pymongo
 
 import backendcore.data.databases.mongo_connect as mdb
+
+# These tests talk to a live MongoDB server. When the suite runs against
+# another database (e.g. the sqlite_mem CI job) there is no server, and
+# each test would sit through connection timeouts and retries.
+pytestmark = pytest.mark.skipif(
+    os.environ.get('DATABASE', 'MongoDB') != 'MongoDB',
+    reason='MongoDB driver tests need DATABASE=MongoDB and a live server',
+)
 
 TEST_DB = 'test_db'
 TEST_COLLECT = 'test_collect'
