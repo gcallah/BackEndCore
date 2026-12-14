@@ -50,9 +50,27 @@ def _get_user_info(request):
     if request.is_json:
         user_id = request.json.get(EDITOR)
     auth_key = acmn.get_auth_key_from_request(request)
-    if not user_id:
+    if not user_id and auth_key:
         user_id = fetch_id_by_auth_key(auth_key)
     return user_id, auth_key
+
+
+def _check_permitted(request, action):
+    """
+    Raise Forbidden unless the edit-text protocol permits `action`.
+    Returns the editor's user id.
+    Missing credentials make `is_permitted()` raise ValueError: that is
+    a refusal, not a server error.
+    """
+    editor, auth_key = _get_user_info(request)
+    try:
+        permitted = sm.is_permitted(PROTOCOL_NM, action, user_id=editor,
+                                    auth_key=auth_key)
+    except ValueError:
+        permitted = False
+    if not permitted:
+        raise wz.Forbidden('Action not permitted.')
+    return editor
 
 
 TEXT_FIELDS = 'Text fields'
@@ -120,10 +138,7 @@ class TextUpdate(Resource):
         text = request.json.get(TEXT)
         if not text:
             raise wz.NotAcceptable('You must pass text to update.')
-        editor, auth_key = _get_user_info(request)
-        if not sm.is_permitted(PROTOCOL_NM, sm.UPDATE, user_id=editor,
-                               auth_key=auth_key):
-            raise wz.Forbidden('Action not permitted.')
+        editor = _check_permitted(request, sm.UPDATE)
         try:
             tqry.update(title, text, editor, upsert=True)
         except ValueError as e:
@@ -139,10 +154,7 @@ class TextDelete(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE, 'Not acceptable')
     @api.expect(api.model('Placeholder', {}))
     def delete(self, title):
-        editor, auth_key = _get_user_info(request)
-        if not sm.is_permitted(PROTOCOL_NM, sm.DELETE, user_id=editor,
-                               auth_key=auth_key):
-            raise wz.Forbidden('Action not permitted.')
+        _check_permitted(request, sm.DELETE)
         try:
             tqry.delete(title)
         except ValueError as e:

@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-import text.query as qry
+import backendcore.text.query as qry
 
 
 @pytest.fixture(scope='function')

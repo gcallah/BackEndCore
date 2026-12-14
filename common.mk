@@ -7,6 +7,7 @@ export EMAIL_DIR = "$(CODE_ROOT)/emailer"
 export ENV_DIR = "$(CODE_ROOT)/env"
 export SEC_DIR = "$(CODE_ROOT)/security"
 export TEMPL_DIR = "$(CODE_ROOT)/templates"
+export TEXT_DIR = "$(CODE_ROOT)/text"
 export USER_DIR = "$(CODE_ROOT)/users"
 
 export PANDOC = pandoc

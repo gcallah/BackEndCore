@@ -8,6 +8,7 @@ all_tests: FORCE
 	cd $(ENV_DIR); make tests
 	cd $(SEC_DIR); make tests
 	cd $(TEMPL_DIR); make tests
+	cd $(TEXT_DIR); make tests
 	cd $(USER_DIR); make tests
 
 tests: FORCE

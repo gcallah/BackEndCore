@@ -4,7 +4,7 @@ Aggregate all of the api namespaces.
 from flask_restx import Api
 
 from backendcore.api.sec_manager import api as sec_manager
-from backendcore.api.text import api as text
+from backendcore.api.text import api as text_api
 from backendcore.api.user_data import api as user_data
 from backendcore.api.user_data import ( # noqa F401
     NEW_PW,
@@ -31,7 +31,7 @@ api = Api(
 )
 
 api.add_namespace(sec_manager)
-api.add_namespace(text)
+api.add_namespace(text_api)
 api.add_namespace(user_data)
 
 
