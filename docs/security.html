@@ -38,14 +38,21 @@ It generates and stores keys, checks for expiry (<code>AUTH_KEY_TTL</code>,
 set in <code>settings.py</code>), and looks up users by key.</li>
 <li><strong>api_key.py</strong>: a simple in-memory registry of API keys.</li>
 <li><strong>feature_password.py</strong>: per-feature pass phrases with expiry
-dates.</li>
+dates, stored only as hashes. <code>hash_stored_passwords()</code> migrates
+records saved as plain text by older versions.</li>
+<li><strong>secret_hash.py</strong>: hashing for stored secrets. Secrets people
+choose (pass phrases, feature passwords) use PBKDF2-SHA256 with 600,000
+iterations; long random ones (API keys, codes) a salted SHA-256. Checks are
+constant-time, and plain text never matches.</li>
 <li><strong>sec_manager.py</strong>: the security manager. A
 <code>SecProtocol</code> has a unique name and maps each action
 (<code>create</code>, <code>read</code>, <code>update</code>,
 <code>delete</code>) to an <code>ActionChecks</code>. The checks say which of
 auth key, API key, pass phrase, user list and valid codes the action requires.
 Protocols live in the client's database (collection
-<code>security_protocols</code>). <code>is_permitted()</code> is the single
+<code>security_protocols</code>), with their pass phrase, API keys and codes
+stored only as hashes; <code>hash_stored_secrets()</code> migrates protocols
+saved as plain text by older versions. <code>is_permitted()</code> is the single
 question application code asks.</li>
 <li><strong>settings.py</strong>, <strong>utils.py</strong>,
 <strong>constants.py</strong>: TTLs (<code>AUTH_KEY_TTL</code>,
@@ -53,7 +60,7 @@ question application code asks.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 98 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 114 test functions in 9 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -115,7 +122,7 @@ helpers.</li>
 <p class="moddoc">Authorize user to update a resource. Will connect to our db to authenticate... for now we just have a single OK phrase, since we just have a single use case.</p>
 <dl>
 <dt><span class="kind">def</span> <code>fetch_by_password(password, user_id)</code></dt>
-<dd>Fetch a record based upon a unique password.
+<dd>Fetch `user_id`'s record whose password is `password`, or None. Only hashes are stored, so this checks each of the user's records.
 </dd>
 <dt><span class="kind">def</span> <code>is_valid_password(password)</code></dt>
 <dd>Capture our requirements here.
@@ -134,6 +141,9 @@ helpers.</li>
 </dd>
 <dt><span class="kind">def</span> <code>phrase_ok(feature, phrase, user_id)</code></dt>
 <dd>
+</dd>
+<dt><span class="kind">def</span> <code>hash_stored_passwords()</code></dt>
+<dd>One-off migration: replaces feature passwords still stored as plain text with their hashes. Safe to run repeatedly. Returns how many it rewrote.
 </dd>
 </dl>
 </section>
@@ -178,7 +188,7 @@ helpers.</li>
 <li><code>.to_public_json()</code> — Like to_json(), minus the secrets (pass phrase, API keys, codes): for API responses. to_json() is for storing in the DB.</li>
 <li><code>.is_valid_auth_key(user_id, auth_key)</code></li>
 <li><code>.is_valid_api_key(user_id, api_key)</code></li>
-<li><code>.is_valid_pass_phrase(user_id, pass_phrase)</code> — This is a temporary expedient!</li>
+<li><code>.is_valid_pass_phrase(user_id, pass_phrase)</code></li>
 <li><code>.is_valid_user(user_id, user)</code> — This method gets the user twice so the others can get it once!</li>
 <li><code>.is_valid_code(user_id, code)</code> — This method compares the code passed to the dictionary of valid codes. Note that the dictionary is of the format: {code_name: code}. Also, we don't actually use the user_id</li>
 <li><code>.is_permitted(user_id, check_vals)</code> — If any test fails return False.</li>
@@ -224,6 +234,9 @@ helpers.</li>
 <dt><span class="kind">def</span> <code>fetch_all()</code></dt>
 <dd>Gets all the security protocols from the db and puts them in protocols
 </dd>
+<dt><span class="kind">def</span> <code>hash_stored_secrets()</code></dt>
+<dd>One-off migration: rewrites stored protocols whose pass phrase, API keys or codes are still plain text, so only hashes are stored. Safe to run repeatedly. Returns how many protocols it rewrote.
+</dd>
 <dt><span class="kind">def</span> <code>refresh_all()</code></dt>
 <dd>Clears the sec manager dict before calling fetch_all
 </dd>
@@ -242,6 +255,24 @@ helpers.</li>
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager2.py">sec_manager2.py</a></h3>
 <p class="moddoc">Deprecated: renamed to backendcore.security.sec_manager.</p>
 <p class="empty">Constants only.</p>
+</section>
+<section class="module" id="secret_hash">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/secret_hash.py">secret_hash.py</a></h3>
+<p class="moddoc">Hashing for the secrets we store: security-protocol pass phrases, API keys and codes, and feature passwords. Only the hash is ever stored, and checks compare in constant time.</p>
+<dl>
+<dt><span class="kind">def</span> <code>hash_secret(secret, slow)</code></dt>
+<dd>Returns the storable hash of `secret`, with a fresh random salt.
+</dd>
+<dt><span class="kind">def</span> <code>is_hashed(stored)</code></dt>
+<dd>Is `stored` one of our hashes (rather than a legacy plain-text value)?
+</dd>
+<dt><span class="kind">def</span> <code>ensure_hashed(value, slow)</code></dt>
+<dd>`value` hashed, unless it already is: for values that may come from code (plain text) or from the DB (already hashed).
+</dd>
+<dt><span class="kind">def</span> <code>verify_secret(secret, stored)</code></dt>
+<dd>Does `secret` match the hash `stored`? False for anything that isn't a non-empty string or a valid hash: plain text never matches.
+</dd>
+</dl>
 </section>
 <section class="module" id="settings">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/settings.py">settings.py</a></h3>

@@ -7,6 +7,7 @@ since we just have a single use case.
 from backendcore.common.constants import CREATE_DATE
 import backendcore.common.time_fmts as tfmt
 import backendcore.data.db_connect as dbc
+import backendcore.security.secret_hash as sh
 
 from backendcore.security.constants import (
     ADD_DSRC,
@@ -27,10 +28,14 @@ FT_PW_DB = dbc.USER_DB  # in case we ever move it!
 
 def fetch_by_password(password: str, user_id: str):
     """
-    Fetch a record based upon a unique password.
+    Fetch `user_id`'s record whose password is `password`, or None.
+    Only hashes are stored, so this checks each of the user's records.
     """
-    return dbc.read_one(FT_PW_DB, FT_PW_COLLECTION,
-                        filters={PSWD: password, USER: user_id})
+    for rec in dbc.read(FT_PW_DB, FT_PW_COLLECTION,
+                        filters={USER: user_id}):
+        if sh.verify_secret(password, rec.get(PSWD)):
+            return rec
+    return None
 
 
 def is_valid_password(password):
@@ -66,7 +71,7 @@ def add_password(password: str, user: str,
         return None
     return dbc.create(FT_PW_DB,
                       FT_PW_COLLECTION,
-                      {PSWD: password,
+                      {PSWD: sh.hash_secret(password),
                        USER: user,
                        CREATE_DATE:
                        tfmt.get_today(),
@@ -86,3 +91,20 @@ def phrase_ok(feature, phrase, user_id):
     # In the future, we will handle this differently.
     # So don't eliminate it and call `password_exists` instead!
     return password_exists(phrase, user_id)
+
+
+def hash_stored_passwords() -> int:
+    """
+    One-off migration: replaces feature passwords still stored as plain
+    text with their hashes. Safe to run repeatedly. Returns how many it
+    rewrote.
+    """
+    rewritten = 0
+    for rec in dbc.read(FT_PW_DB, FT_PW_COLLECTION):
+        plain = rec.get(PSWD)
+        if isinstance(plain, str) and plain and not sh.is_hashed(plain):
+            dbc.update(FT_PW_DB, FT_PW_COLLECTION,
+                       {PSWD: plain, USER: rec.get(USER)},
+                       {PSWD: sh.hash_secret(plain)})
+            rewritten += 1
+    return rewritten

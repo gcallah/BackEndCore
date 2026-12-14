@@ -212,14 +212,21 @@ It generates and stores keys, checks for expiry (<code>AUTH_KEY_TTL</code>,
 set in <code>settings.py</code>), and looks up users by key.</li>
 <li><strong>api_key.py</strong>: a simple in-memory registry of API keys.</li>
 <li><strong>feature_password.py</strong>: per-feature pass phrases with expiry
-dates.</li>
+dates, stored only as hashes. <code>hash_stored_passwords()</code> migrates
+records saved as plain text by older versions.</li>
+<li><strong>secret_hash.py</strong>: hashing for stored secrets. Secrets people
+choose (pass phrases, feature passwords) use PBKDF2-SHA256 with 600,000
+iterations; long random ones (API keys, codes) a salted SHA-256. Checks are
+constant-time, and plain text never matches.</li>
 <li><strong>sec_manager.py</strong>: the security manager. A
 <code>SecProtocol</code> has a unique name and maps each action
 (<code>create</code>, <code>read</code>, <code>update</code>,
 <code>delete</code>) to an <code>ActionChecks</code>. The checks say which of
 auth key, API key, pass phrase, user list and valid codes the action requires.
 Protocols live in the client's database (collection
-<code>security_protocols</code>). <code>is_permitted()</code> is the single
+<code>security_protocols</code>), with their pass phrase, API keys and codes
+stored only as hashes; <code>hash_stored_secrets()</code> migrates protocols
+saved as plain text by older versions. <code>is_permitted()</code> is the single
 question application code asks.</li>
 <li><strong>settings.py</strong>, <strong>utils.py</strong>,
 <strong>constants.py</strong>: TTLs (<code>AUTH_KEY_TTL</code>,

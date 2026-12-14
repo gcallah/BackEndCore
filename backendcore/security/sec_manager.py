@@ -25,6 +25,7 @@ import backendcore.users.query as uqry
 
 import backendcore.security.api_key as apik
 import backendcore.security.auth_key as ak
+import backendcore.security.secret_hash as sh
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,25 @@ def is_valid_action(action: str):
     return action in VALID_ACTIONS
 
 
+def _code_values(codes):
+    """
+    Codes are documented as {code_name: code}; a plain list also works.
+    """
+    return list(codes.values()) if isinstance(codes, dict) else list(codes)
+
+
+def _hash_codes(codes):
+    """
+    `codes` with each code hashed (those from the DB already are).
+    """
+    if not codes:
+        return codes
+    if isinstance(codes, dict):
+        return {name: sh.ensure_hashed(code, slow=False)
+                for name, code in codes.items()}
+    return [sh.ensure_hashed(code, slow=False) for code in codes]
+
+
 class ActionChecks(object):
     """
     The defaults will mean no checks.
@@ -97,8 +117,10 @@ class ActionChecks(object):
             raise TypeError(f'{BAD_TYPE}{type(api_key)=}')
         if not isinstance(pass_phrase, bool):
             raise TypeError(f'{BAD_TYPE}{type(pass_phrase)=}')
-        elif pass_phrase:
-            self.phrase = this_phrase
+        elif pass_phrase and this_phrase:
+            # Only the hash is kept (and stored): plain text from code is
+            # hashed here; values from the DB are already hashed.
+            self.phrase = sh.ensure_hashed(this_phrase)
         if valid_users:
             if not isinstance(valid_users, list):
                 raise TypeError(f'{BAD_TYPE}{type(valid_users)=}')
@@ -137,8 +159,9 @@ class ActionChecks(object):
             # IP_ADDRESS: to be developed!
         }
         self.valid_users = valid_users
-        self.valid_api_keys = valid_api_keys
-        self.codes = codes
+        self.valid_api_keys = [sh.ensure_hashed(k, slow=False)
+                               for k in valid_api_keys]
+        self.codes = _hash_codes(codes)
 
     def __str__(self):
         return str(self.checks)
@@ -177,13 +200,11 @@ class ActionChecks(object):
         return user_id == auth_user
 
     def is_valid_api_key(self, user_id: str, api_key: str) -> bool:
-        return api_key in self.valid_api_keys
+        return any(sh.verify_secret(api_key, stored)
+                   for stored in self.valid_api_keys)
 
     def is_valid_pass_phrase(self, user_id: str, pass_phrase: str) -> bool:
-        """
-        This is a temporary expedient!
-        """
-        return pass_phrase == self.phrase
+        return sh.verify_secret(pass_phrase, self.phrase)
 
     def is_valid_user(self, user_id: str, user):
         """
@@ -202,7 +223,8 @@ class ActionChecks(object):
         """
         valid = True
         if self.codes:
-            valid = code in self.codes.values()
+            valid = any(sh.verify_secret(code, stored)
+                        for stored in _code_values(self.codes))
         return valid
 
     def is_permitted(self, user_id: str, check_vals: dict) -> bool:
@@ -421,6 +443,25 @@ def fetch_all() -> None:
         data_list = dbc.read(SEC_DB, SEC_COLLECT, no_id=True)
         for protocol_json in data_list:
             add(protocol_from_json(protocol_json))
+
+
+def hash_stored_secrets() -> int:
+    """
+    One-off migration: rewrites stored protocols whose pass phrase, API
+    keys or codes are still plain text, so only hashes are stored.
+    Safe to run repeatedly. Returns how many protocols it rewrote.
+    """
+    rewritten = 0
+    for stored in dbc.read(SEC_DB, SEC_COLLECT, no_id=True):
+        hashed = protocol_from_json(stored).to_json()
+        changes = {action: hashed[action] for action in VALID_ACTIONS
+                   if hashed[action] != stored.get(action)}
+        if changes:
+            dbc.update(SEC_DB, SEC_COLLECT, {PROT_NM: stored[PROT_NM]},
+                       changes)
+            rewritten += 1
+    protocols.clear()  # so the next use reloads them
+    return rewritten
 
 
 @needs_protocols

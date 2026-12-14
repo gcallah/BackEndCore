@@ -51,7 +51,9 @@ def test_bad_phrase():
 
 
 def test_add_password():
-    assert ftpw.add_password(TEST_GOOD_PSWD, TEST_GOOD_USER) is not None
+    _id = ftpw.add_password(TEST_GOOD_PSWD, TEST_GOOD_USER)
+    assert _id is not None
+    ftpw.del_password_by_id(_id)
 
 
 def test_add_bad_password():
