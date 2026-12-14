@@ -2,6 +2,7 @@
 Code to send a password reset email.
 """
 
+import logging
 import os
 
 import backendcore.common.names as cnm
@@ -9,6 +10,8 @@ import backendcore.common.urls as urls
 
 import backendcore.emailer.smtp_send as sm
 import backendcore.emailer.api_send as am
+
+logger = logging.getLogger(__name__)
 
 # right now, the mail method should be SMTP or API
 SMTP = 'smtp'
@@ -54,12 +57,10 @@ def check_for_slash(base_url):
 
 
 def set_base_url(testing_env):
-    print(f'{testing_env=}')
     if testing_env:
         base_url = get_test_url()
     else:
         base_url = get_base_url()
-        print(f'{base_url=}')
     if not base_url:
         raise ValueError(f'Bad URL for password reset: {base_url=}')
     base_url = check_for_slash(base_url)
@@ -68,9 +69,8 @@ def set_base_url(testing_env):
 
 
 def send_email(user_email: str, message: str, method=MAIL_METHOD):
-    print('Sending password reset email.')
     if method == SMTP:
-        print('Using SMTP to send password reset email')
+        logger.info('Sending password reset email via SMTP.')
         if not PW_RESET_SENDER_PW:
             raise ValueError('In send_pw_reset, no sender pw: '
                              + f'{PW_RESET_SENDER_PW=}')
@@ -80,7 +80,7 @@ def send_email(user_email: str, message: str, method=MAIL_METHOD):
                             recipients=[user_email],
                             html_body=message)
     else:
-        print('Using API to send password reset email')
+        logger.info('Sending password reset email via SendGrid.')
         return am.send_mail(to_emails=user_email, subject=PW_RES_SUBJ,
                             content=message)
 

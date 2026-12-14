@@ -3,6 +3,7 @@ Manager of security protocols.
 Each protocol has a unique name.
 Attempts to add a name a second time will fail with a ValueError.
 """
+import logging
 from copy import deepcopy
 import os
 from functools import wraps
@@ -31,6 +32,8 @@ from backendcore.security.constants import (
 
 import backendcore.security.api_key as apik
 import backendcore.security.auth_key as ak
+
+logger = logging.getLogger(__name__)
 
 
 IP_ADDRESS = 'ipAddress'
@@ -206,7 +209,7 @@ class ActionChecks(object):
                     raise ValueError(f'Value missing for {check}')
                 if not self.checks[check][VALIDATOR](user_id,
                                                      check_vals[check]):
-                    print(f'is_permitted failing on {check}')
+                    logger.debug('is_permitted failing on %s', check)
                     return False
         return True
 
@@ -398,7 +401,7 @@ def fetch_all() -> None:
     """
     if len(protocols) < 1:
         if get_client_code() == FIN:
-            print('Adding finsight protocol')
+            logger.info('Adding finsight protocol.')
             protocols[FINSIGHT_NAME] = FINSIGHT_PROTOCOL
         else:
             data_list = dbc.fetch_all(SEC_DB,
@@ -422,8 +425,8 @@ def add_to_db(protocol):
     ret = None
     try:
         ret = dbc.insert_doc(SEC_DB, SEC_COLLECT, protocol.to_json())
-    except Exception as e:
-        print(e)
+    except Exception:
+        logger.exception('Could not add security protocol to the DB.')
     return ret
 
 

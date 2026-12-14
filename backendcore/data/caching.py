@@ -1,6 +1,7 @@
 """
 Our interface to a collection of data.
 """
+import logging
 from copy import deepcopy
 from functools import wraps
 
@@ -13,6 +14,8 @@ from backendcore.common.constants import (
 )
 
 import backendcore.data.query as qry
+
+logger = logging.getLogger(__name__)
 
 
 """
@@ -45,7 +48,7 @@ class DataCollection(object):
         """
         For tests to clear previous instantiations.
         """
-        print('Clearing collections in use.')
+        logger.debug('Clearing collections in use.')
         cls.caches: dict = {}
 
     def __init__(self, db_nm: str, collect_nm: str,
@@ -55,15 +58,9 @@ class DataCollection(object):
                  sort_order=dbc.ASC,
                  no_id=True):
         # db_nm might be adjusted when testing.
-        caches = []
-        for cache in self.caches:
-            caches.append(str(cache))
-        print(f'{caches=}')
-
         if not cache_nm:
             cache_nm = collect_nm
         if cache_nm in self.caches:
-            print(f'{self.caches=}')
             raise ValueError('Attempt to instantiate multiple instances of '
                              + f'{cache_nm=}')
         else:

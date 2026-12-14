@@ -2,7 +2,6 @@
 This module naturally will import from lots of places, but I do hope we can cut
 back some of these imports!
 """
-import sys
 
 from flask import Flask
 from flask_cors import CORS
@@ -93,8 +92,6 @@ ENDPOINTS_READ = {
 
 
 SUCCESS = 0
-
-print(sys.path)
 
 
 @api.route(f'/{HELLO}')

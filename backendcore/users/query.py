@@ -151,7 +151,6 @@ def user_exists(user_id: str):
 def get_users_edit_grp(user_id: str):
     edit_grp = None
     user = fetch_user(user_id)
-    print(f'{user=}')
     if user:
         edit_grp = user.get(EDIT_GRP_FLD, None)
     return edit_grp
@@ -164,7 +163,6 @@ def add_login(user_id: str, date=None):
     Potentially passing a date is useful for testing.
     """
     if exists(user_id):
-        print(f'adding login for {user_id=}')
         if date is None:
             date = tfmt.get_today()
         dbc.append_to_list(db_name, LOGIN_COLLECT, EMAIL,
@@ -176,7 +174,6 @@ def fetch_logins(user_id: str):
     """
     Fetches all logins for a user as a list.
     """
-    print('Calling fetch_logins')
     if exists(user_id):
         return dbc.read_one(db_name, LOGIN_COLLECT,
                             filters={EMAIL: user_id})

@@ -1,3 +1,4 @@
+import logging
 import os
 import base64
 from pathlib import Path
@@ -10,6 +11,8 @@ from sendgrid.helpers.mail import (
     Mail,
     ReplyTo,
 )
+
+logger = logging.getLogger(__name__)
 
 DEF_SENDER = 'support@datamixmaster.com'
 
@@ -51,8 +54,8 @@ def send_mail(to_emails: str, subject: str, content: str,
         # print(response.body)
         # print(response.headers)
         return response.status_code
-    except Exception as e:
-        print(str(e))
+    except Exception:
+        logger.exception('SendGrid send failed.')
         return None
 
 

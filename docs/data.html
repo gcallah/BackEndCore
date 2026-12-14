@@ -65,7 +65,7 @@ calling nested <code>to_json()</code> methods and lifting
 </ul>
 <p>See also <a href="databases.html">data/databases</a> for the drivers.</p>
 
-<p class="tests">Tests: 131 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 134 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="caching">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/caching.py">caching.py</a></h3>
@@ -120,8 +120,11 @@ calling nested <code>to_json()</code> methods and lifting
 <dt><span class="kind">def</span> <code>get_db(db_type)</code></dt>
 <dd>Sets up connection to appropriate DB.
 </dd>
+<dt><span class="kind">def</span> <code>is_connection_error(exc)</code></dt>
+<dd>Is `exc` a lost or failed database connection, which a reconnect might fix? Anything else (duplicate keys, bad filters, bugs) is not.
+</dd>
 <dt><span class="kind">def</span> <code>needs_db(fn)</code></dt>
-<dd>Should be used to decorate any function that directly uses the DB. Functions that call functions that use the DB don't need this decorator.
+<dd>Should be used to decorate any function that directly uses the DB. Functions that call functions that use the DB don't need this decorator. Connection failures are retried, reconnecting between attempts, up to MAX_CONNECT_RETRIES times; then ConnectionError is raised. Every other exception propagates unchanged on the first attempt.
 </dd>
 <dt><span class="kind">def</span> <code>is_valid_id(rec_id)</code></dt>
 <dd>

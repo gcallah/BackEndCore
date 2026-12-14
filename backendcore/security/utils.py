@@ -33,9 +33,7 @@ def naive_now() -> datetime:
 
 def naive_dt_from_db(time_rec=None, time_part=None):
     if not time_part:
-        print(f'{time_rec=}')
         time_part = dbc.time_str_from_rec(time_rec)
-    print(f'{time_part=}')
     if time_part is None:
         raise ValueError(f'Invalid time record: {time_rec}')
     issue_time = tfmt.iso_time_from_js_time(time_part)

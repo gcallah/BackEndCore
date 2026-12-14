@@ -29,7 +29,6 @@ def fetch_by_password(password: str, user_id: str):
     """
     Fetch a record based upon a unique password.
     """
-    print(f'Fetching {password} for {user_id}')
     return dbc.fetch_one(FT_PW_DB, FT_PW_COLLECTION,
                          filters={PSWD: password, USER: user_id})
 

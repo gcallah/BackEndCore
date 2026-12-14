@@ -5,8 +5,11 @@ Driver calls are mocked on whichever driver DATABASE selects.
 import random
 
 from unittest.mock import patch
-import pytest
 import os
+
+import pymongo.errors
+import pytest
+import sqlalchemy.exc
 
 import backendcore.data.db_connect as dbc
 
@@ -360,3 +363,40 @@ def test_disconnect_catch_too_many_retries(mock_mongo_disconnect):
     """
     with pytest.raises(ConnectionError):
         dbc.read_one(TEST_DB, TEST_COLLECT, filters={})
+
+
+@patch(f'{DB_OBJ}.read_one', autospec=True,
+       side_effect=ValueError('not a connection problem'))
+def test_non_connection_error_not_retried(mock_read_one):
+    """
+    Ordinary errors must surface unchanged, after one attempt: retrying
+    could repeat a write, and ConnectionError would hide the real cause.
+    """
+    with pytest.raises(ValueError):
+        dbc.read_one(TEST_DB, TEST_COLLECT, filters={})
+    assert mock_read_one.call_count == 1
+
+
+@pytest.mark.parametrize('conn_err', [
+    pymongo.errors.AutoReconnect('lost primary'),
+    pymongo.errors.ServerSelectionTimeoutError('no servers'),
+    sqlalchemy.exc.DisconnectionError('dropped'),
+])
+def test_driver_connection_errors_retried(conn_err):
+    with patch(f'{DB_OBJ}.read_one', autospec=True,
+               side_effect=[conn_err, {}]) as mock_read_one:
+        assert dbc.read_one(TEST_DB, TEST_COLLECT, filters={}) == {}
+    assert mock_read_one.call_count == 2
+
+
+def test_is_connection_error():
+    invalidated = sqlalchemy.exc.OperationalError(
+        'stmt', {}, Exception('gone'), connection_invalidated=True)
+    still_valid = sqlalchemy.exc.OperationalError(
+        'stmt', {}, Exception('no such table'))
+    assert dbc.is_connection_error(ConnectionError())
+    assert dbc.is_connection_error(pymongo.errors.AutoReconnect())
+    assert dbc.is_connection_error(invalidated)
+    assert not dbc.is_connection_error(still_valid)
+    assert not dbc.is_connection_error(ValueError())
+    assert not dbc.is_connection_error(pymongo.errors.DuplicateKeyError('dup'))

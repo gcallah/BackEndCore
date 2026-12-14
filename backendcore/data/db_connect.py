@@ -1,8 +1,12 @@
 """
 This is the interface to our database, whatever our database may be.
 """
+import logging
 import os
 from functools import wraps
+
+import pymongo.errors
+import sqlalchemy.exc
 
 import backendcore.common.time_fmts as tfmt
 import backendcore.data.databases.mongo_connect as mdb
@@ -64,6 +68,8 @@ db_type = os.environ.get('DATABASE', MONGO)
 
 MAX_CONNECT_RETRIES = 2
 
+logger = logging.getLogger(__name__)
+
 
 def setup_connection(db_nm: str):
     if os.environ.get("TEST_DB") == "1":
@@ -76,16 +82,28 @@ def get_db(db_type):
     Sets up connection to appropriate DB.
     """
     db = None
-    print(f'{db_type=}')
+    logger.info('Connecting to %s database', db_type)
     if db_type == MONGO:
         local = os.environ.get("LOCAL_MONGO", REMOTE) == LOCAL
         db = mdb.MongoDB(local_db=local)
     else:
         db = sdb.SqlDB(variant=db_type)
-    print(f'{db=}')
     os.environ[LISTS_IN_DB] = LISTS_IN_DB_DICT[db_type]
     os.environ[NO_LISTS_REASON] = "DB does not support lists as values"
     return db
+
+
+def is_connection_error(exc: Exception) -> bool:
+    """
+    Is `exc` a lost or failed database connection, which a reconnect
+    might fix? Anything else (duplicate keys, bad filters, bugs) is not.
+    """
+    if isinstance(exc, (ConnectionError,
+                        pymongo.errors.ConnectionFailure,
+                        sqlalchemy.exc.DisconnectionError)):
+        return True
+    return (isinstance(exc, sqlalchemy.exc.DBAPIError)
+            and exc.connection_invalidated)
 
 
 def needs_db(fn):
@@ -93,6 +111,9 @@ def needs_db(fn):
     Should be used to decorate any function that directly uses the DB.
     Functions that call functions that use the DB don't need this
     decorator.
+    Connection failures are retried, reconnecting between attempts, up
+    to MAX_CONNECT_RETRIES times; then ConnectionError is raised.
+    Every other exception propagates unchanged on the first attempt.
     """
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -103,10 +124,14 @@ def needs_db(fn):
             try:
                 return fn(*args, **kwargs)
             except Exception as e:
-                print(f"Connection Error: {e}, trying to re-connect")
+                if not is_connection_error(e):
+                    raise
+                last_err = e
+                logger.warning('Database connection error (attempt %d of '
+                               '%d): %s', i + 1, MAX_CONNECT_RETRIES, e)
                 if i != MAX_CONNECT_RETRIES - 1:
                     database = get_db(db_type)
-        raise ConnectionError("Failed to connect to database")
+        raise ConnectionError('Failed to connect to database') from last_err
 
     return wrapper
 

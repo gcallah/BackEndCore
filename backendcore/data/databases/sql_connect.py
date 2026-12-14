@@ -1,3 +1,4 @@
+import logging
 import sqlalchemy as sqla
 from sqlalchemy import desc, asc
 from icecream import ic
@@ -9,6 +10,8 @@ import os
 import backendcore.data.databases.common as cmn
 
 from backendcore.common.constants import OBJ_ID_NM
+
+logger = logging.getLogger(__name__)
 
 con = None
 SQLITE_DB_NM = 'SQLITE_DB_NM'
@@ -129,7 +132,7 @@ class SqlDB():
 
     def _connectDB(self):
         connect_str = DB_TABLE[self.variant]
-        print(f'{connect_str=}')
+        logger.info('Connecting to SQL database (%s).', self.variant)
         if self.variant == SQLITE:
             # SQLite creates the file but not its directory.
             os.makedirs(db_loc, exist_ok=True)

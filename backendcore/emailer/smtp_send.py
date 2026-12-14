@@ -1,9 +1,12 @@
+import logging
 import smtplib
 import ssl
 import email
 import sys
 
 from contextlib import contextmanager
+
+logger = logging.getLogger(__name__)
 
 
 CSV_EXT = '.csv'
@@ -38,7 +41,7 @@ def _send_mail(
         subject,
         recipients
 ):
-    print(f'Sending {subject} to {recipients} ...')
+    logger.info('Sending %r to %d recipient(s).', subject, len(recipients))
     conn.sendmail(sender, recipients, _build_message(sender,
                                                      attachment,
                                                      html_body,
@@ -85,9 +88,8 @@ def _stmp_conn(smtp_serv_host, sender, sender_pw):
 
 
 def _open_connection(smtp_serv_host: str):
-    print('Opening SMTP connection ...')
-    print(f'{smtp_serv_host=}')
-    print(f'{SMTP_SERV_PORT=}')
+    logger.debug('Opening SMTP connection to %s:%s', smtp_serv_host,
+                 SMTP_SERV_PORT)
     conn = smtplib.SMTP(
         smtp_serv_host,
         SMTP_SERV_PORT,
@@ -101,7 +103,7 @@ def _open_connection(smtp_serv_host: str):
 
 
 def _close_connection(smtp):
-    print('Closing SMTP connection ...')
+    logger.debug('Closing SMTP connection.')
     smtp.quit()
 
 

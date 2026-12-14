@@ -1,6 +1,7 @@
 """
 This is the interface to MongoDB.
 """
+import logging
 import os
 import json
 
@@ -16,6 +17,8 @@ import bson.json_util as bsutil
 import backendcore.data.databases.common as cmn
 
 from backendcore.common.constants import OBJ_ID_NM
+
+logger = logging.getLogger(__name__)
 
 # all of these will eventually be put in the env:
 user_nm = os.getenv('MONGO_USER_NM', 'datamixmaster')
@@ -170,12 +173,11 @@ class MongoDB():
         """
         global client
         if client is None:  # not connected yet!
-            print("Setting client because it is None.")
             if local_db:
-                print("Connecting to Mongo locally.")
+                logger.info('Connecting to MongoDB locally.')
                 client = pm.MongoClient()
             else:
-                print("Connecting to Mongo remotely.")
+                logger.info('Connecting to MongoDB remotely.')
                 settings = self._get_server_settings()
                 # some of the below params are just Mongo default:
                 # we don't know what they mean!
@@ -348,7 +350,7 @@ class MongoDB():
         `with_date=True` adds the current date to any inserted doc.
         """
         if with_date:
-            print('with_date format is not supported at present time')
+            logger.warning('MongoDB.create ignores with_date.')
         ret = client[db_nm][clct_nm].insert_one(doc)
         return str(ret.inserted_id)
 

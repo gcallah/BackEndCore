@@ -58,9 +58,6 @@ def is_key_expired(user_id, key):
     if user:
         issue_dt = naive_dt_from_db(time_rec=user.get(uqry.ISSUE_TIME))
         now = utl.now()
-        print(f'{now=}')
-        print(f'{(now - issue_dt)=}')
-        print(f'{get_auth_key_ttl()=}')
         return now - issue_dt >= get_auth_key_ttl()
     else:
         return True
