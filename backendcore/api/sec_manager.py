@@ -10,7 +10,7 @@ from flask import request
 
 from backendcore.common.constants import AUTH
 from backendcore.emailer.user_email import normalize_email
-import backendcore.security.sec_manager2 as sm
+import backendcore.security.sec_manager as sm
 
 from backendcore.api.constants import (
     RETRIEVE,

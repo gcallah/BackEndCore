@@ -11,7 +11,7 @@ import os
 import backendcore.data.db_connect as dbc
 import backendcore.users.query as uqry
 
-import backendcore.security.sec_manager2 as sm
+import backendcore.security.sec_manager as sm
 import backendcore.security.api_key as apik
 
 TEST_PROTOCOL_NAME = 'Test-Protocol'
@@ -372,3 +372,15 @@ def test_delete_user_from_protocol_invalid_action(temp_protocol):
         sm.add_to_db(temp_protocol)
         NEW_TEST_USER = 'tester@test.com'
         sm.delete_user_from_protocol(TEST_NAME, NEW_TEST_USER, ['fake action'])
+
+
+def test_sec_manager2_alias_warns_and_is_same_module():
+    """
+    The old module name still works, as the very same module.
+    """
+    import importlib
+    import sys
+    sys.modules.pop('backendcore.security.sec_manager2', None)
+    with pytest.warns(DeprecationWarning, match='sec_manager2'):
+        old = importlib.import_module('backendcore.security.sec_manager2')
+    assert old is sm

@@ -5,13 +5,13 @@ from http.client import (
 
 from unittest.mock import patch
 
-from backendcore.security.sec_manager2 import GOOD_PROTOCOL
+from backendcore.security.sec_manager import GOOD_PROTOCOL
 
 import backendcore.api.endpoints as ep
 
 TEST_CLIENT = ep.app.test_client()
 
-SEC_MANAGER = 'backendcore.security.sec_manager2'
+SEC_MANAGER = 'backendcore.security.sec_manager'
 
 
 @patch(f"{SEC_MANAGER}.fetch_by_key", autospec=True,

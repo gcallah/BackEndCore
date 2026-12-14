@@ -198,7 +198,7 @@ set in <code>settings.py</code>), and looks up users by key.</li>
 <li><strong>api_key.py</strong>: a simple in-memory registry of API keys.</li>
 <li><strong>feature_password.py</strong>: per-feature pass phrases with expiry
 dates.</li>
-<li><strong>sec_manager2.py</strong>: the security manager. A
+<li><strong>sec_manager.py</strong>: the security manager. A
 <code>SecProtocol</code> has a unique name and maps each action
 (<code>create</code>, <code>read</code>, <code>update</code>,
 <code>delete</code>) to an <code>ActionChecks</code>. The checks say which of

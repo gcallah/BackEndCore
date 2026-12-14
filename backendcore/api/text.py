@@ -23,7 +23,7 @@ from backendcore.api.constants import (
     UPDATE,
 )
 
-import backendcore.security.sec_manager2 as sm
+import backendcore.security.sec_manager as sm
 from backendcore.security.constants import EDIT_TEXT
 
 from backendcore.users.query import fetch_id_by_auth_key

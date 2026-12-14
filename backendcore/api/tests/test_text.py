@@ -20,7 +20,7 @@ from backendcore.text.fields import EDITOR, TEXT_DISP_NAME
 TEST_CLIENT = ep.app.test_client()
 
 TEXT_URL = f'/{TEXT_DISP_NAME}'
-SEC_MANAGER = 'backendcore.security.sec_manager2'
+SEC_MANAGER = 'backendcore.security.sec_manager'
 TEXT_QUERY = 'backendcore.text.query'
 TEST_TITLE = 'About'
 UPDATE_URL = f'{TEXT_URL}/{UPDATE}/{TEST_TITLE}'

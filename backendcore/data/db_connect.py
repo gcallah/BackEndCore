@@ -180,22 +180,6 @@ def create_id_filter(_id: str):
     return database.create_id_filter(_id)
 
 
-# def create_in_filter(fld_nm: str, values: list):
-#     return {fld_nm: {'$in': values}}
-
-
-# def create_exists_filter(fld_nm: str, predicate: bool = True):
-#     return {fld_nm: {'$exists': predicate}}
-
-
-# def create_or_filter(filt1: dict, filt2: dict):
-#     return {'$or': [filt1, filt2]}
-
-
-# def create_and_filter(filt1: dict, filt2: dict):
-#     return {'$and': [filt1, filt2]}
-
-
 @needs_db
 def fetch_by_id(db_nm, clct_nm, _id: str, no_id=False):
     """
@@ -326,13 +310,6 @@ def select(db_nm, clct_nm, filters={}, sort=NO_SORT, sort_fld='_id',
                            exclude_flds=exclude_flds)
 
 
-# def count_documents(db_nm, clct_nm, filters={}):
-#     """
-#     Counts the documents in a collection, with an optional filter applied.
-#     """
-#     return database[db_nm][clct_nm].count_documents(filters)
-
-
 @needs_db
 def rename(db_nm: str, clct_nm: str, nm_map: dict):
     """
@@ -376,17 +353,6 @@ def update_fld(db_nm, clct_nm, filters, fld_nm, fld_val):
                                fld_nm, fld_val)
 
 
-# @needs_db
-# def update_fld_for_many(db_nm, clct_nm, filters, fld_nm, fld_val):
-#     """
-#     This should only be used when we just want to update a single
-#     field in many records.
-#     To update more than one field in a doc, use `update`.
-#     """
-#     collect = get_collect(db_nm, clct_nm)
-#     return collect.update_many(filters, {'$set': {fld_nm: fld_val}})
-
-
 @needs_db
 def update(db_nm, clct_nm, filters, update_dict, upsert=False):
     return database.update(db_nm, clct_nm, filters, update_dict, upsert=upsert)
@@ -419,21 +385,6 @@ def update_success(update_obj):
 
 def num_updated(update_obj):
     return update_obj.mod_count()
-
-
-# def search_collection(db_nm, clct_nm, fld_nm, regex, active=False):
-#     """
-#     Searches a collection for occurences of regex in fld_nm.
-#     """
-#     match_list = []
-#     collect = get_collect(db_nm, clct_nm)
-#     for doc in collect.find({fld_nm: {"$regex": regex, "$options": 'i'}}):
-#         append = True
-#         if active:
-#             append = doc['active']
-#         if append:
-#             match_list.append(to_json(doc))
-#     return match_list
 
 
 @needs_db

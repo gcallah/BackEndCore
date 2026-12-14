@@ -39,7 +39,7 @@ set in <code>settings.py</code>), and looks up users by key.</li>
 <li><strong>api_key.py</strong>: a simple in-memory registry of API keys.</li>
 <li><strong>feature_password.py</strong>: per-feature pass phrases with expiry
 dates.</li>
-<li><strong>sec_manager2.py</strong>: the security manager. A
+<li><strong>sec_manager.py</strong>: the security manager. A
 <code>SecProtocol</code> has a unique name and maps each action
 (<code>create</code>, <code>read</code>, <code>update</code>,
 <code>delete</code>) to an <code>ActionChecks</code>. The checks say which of
@@ -53,7 +53,7 @@ question application code asks.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 92 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 93 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -158,8 +158,8 @@ helpers.</li>
 </dd>
 </dl>
 </section>
-<section class="module" id="sec_manager2">
-<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager2.py">sec_manager2.py</a></h3>
+<section class="module" id="sec_manager">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager.py">sec_manager.py</a></h3>
 <p class="moddoc">Manager of security protocols. Each protocol has a unique name. Attempts to add a name a second time will fail with a ValueError.</p>
 <dl>
 <dt><span class="kind">def</span> <code>needs_protocols(fn)</code></dt>
@@ -232,6 +232,11 @@ helpers.</li>
 <dd>Deletes a user from the specified actions of a given protocol. If no actions are provided, they are deleted from all actions.
 </dd>
 </dl>
+</section>
+<section class="module" id="sec_manager2">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager2.py">sec_manager2.py</a></h3>
+<p class="moddoc">Deprecated: renamed to backendcore.security.sec_manager.</p>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="settings">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/settings.py">settings.py</a></h3>
