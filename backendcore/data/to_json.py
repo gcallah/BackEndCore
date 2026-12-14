@@ -21,7 +21,7 @@ def is_native_json(fld):
     return fld is None or type(fld) in VALID_JSON_TYPES
 
 
-def to_json(some_obj, excludes=[]):
+def to_json(some_obj, excludes=None):
     """
     A standard way to "JSONify" any object in our system.
     It allows for excluded fields, fields that need `to_json()`
@@ -29,6 +29,7 @@ def to_json(some_obj, excludes=[]):
     lifted up to the top level.
     (OTHER_FLDS should be in a dict with that name.)
     """
+    excludes = [] if excludes is None else excludes
     flds = some_obj.__dict__
     jret = {}
     for fld_nm in flds:

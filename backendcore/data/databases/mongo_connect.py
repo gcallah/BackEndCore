@@ -202,10 +202,11 @@ class MongoDB():
     def _id_from_str(self, str_id: str):
         return ObjectId(str_id)
 
-    def read_one(self, db_nm, clct_nm, filters={}, no_id=False):
+    def read_one(self, db_nm, clct_nm, filters=None, no_id=False):
         """
         Fetch one record that meets filters.
         """
+        filters = {} if filters is None else filters
         rec = client[db_nm][clct_nm].find_one(filters)
         rec = to_json(rec)
         rec = _id_handler(rec, no_id)
@@ -240,17 +241,19 @@ class MongoDB():
         rec = _id_handler(rec, no_id)
         return rec
 
-    def delete(self, db_nm, clct_nm, filters={}):
+    def delete(self, db_nm, clct_nm, filters=None):
         """
         Delete one record that meets filters.
         """
+        filters = {} if filters is None else filters
         mongo_del_obj = client[db_nm][clct_nm].delete_one(filters)
         return create_del_ret(mongo_del_obj)
 
-    def delete_many(self, db_nm, clct_nm, filters={}):
+    def delete_many(self, db_nm, clct_nm, filters=None):
         """
         Delete many records that meet filters.
         """
+        filters = {} if filters is None else filters
         mongo_del_obj = client[db_nm][clct_nm].delete_many(filters)
         return create_del_ret(mongo_del_obj)
 
@@ -271,12 +274,13 @@ class MongoDB():
         sort_fld: str = OBJ_ID_NM,
         no_id: bool = False,
         limit: int = None,
-        filters: dict = {}
+        filters: dict = None
     ) -> list:
         """
         Returns all docs from a collection.
         `sort` can be DESC, NO_SORT, or ASC.
         """
+        filters = {} if filters is None else filters
         all_docs = []
         scond = _asmbl_sort_cond(sort=sort, sort_fld=sort_fld)
         doc_limit = limit if limit else DOC_LIMIT
@@ -289,20 +293,23 @@ class MongoDB():
             all_docs.append(rec)
         return all_docs
 
-    def select_cursor(self, db_nm, clct_nm, filters={}, sort=NO_SORT,
+    def select_cursor(self, db_nm, clct_nm, filters=None, sort=NO_SORT,
                       sort_fld='_id', proj=NO_PROJ, limit=MAX_DB_INT):
         """
         A select that directly returns the mongo cursor.
         """
+        filters = {} if filters is None else filters
         sort_cond = _asmbl_sort_cond(sort=sort, sort_fld=sort_fld)
         return client[db_nm][clct_nm].find(filters, sort=sort_cond,
                                            projection=proj).limit(limit)
 
-    def select(self, db_nm, clct_nm, filters={}, sort=NO_SORT, sort_fld='_id',
-               proj=NO_PROJ, limit=DOC_LIMIT, no_id=False, exclude_flds=None):
+    def select(self, db_nm, clct_nm, filters=None, sort=NO_SORT,
+               sort_fld='_id', proj=NO_PROJ, limit=DOC_LIMIT, no_id=False,
+               exclude_flds=None):
         """
         Select records from a collection matching filters.
         """
+        filters = {} if filters is None else filters
         selected_docs = []
         cursor = self.select_cursor(db_nm, clct_nm,
                                     filters=filters, sort=sort,
@@ -316,10 +323,11 @@ class MongoDB():
             selected_docs.append(rec)
         return selected_docs
 
-    def count_documents(self, db_nm, clct_nm, filters={}):
+    def count_documents(self, db_nm, clct_nm, filters=None):
         """
         Counts the documents in a collection, with an optional filter applied.
         """
+        filters = {} if filters is None else filters
         return client[db_nm][clct_nm].count_documents(filters)
 
     def rename(self, db_nm: str, clct_nm: str, nm_map: dict):

@@ -81,12 +81,13 @@ class ActionChecks(object):
     def __init__(self,
                  auth_key=False,
                  api_key=False,
-                 valid_api_keys=[],
+                 valid_api_keys=None,
                  ip_address=None,
                  pass_phrase=False,
                  valid_users=None,
                  codes=None,
                  this_phrase=''):
+        valid_api_keys = [] if valid_api_keys is None else valid_api_keys
         self.phrase = None
         if not isinstance(auth_key, bool):
             raise TypeError(f'{BAD_TYPE}{type(auth_key)=}')

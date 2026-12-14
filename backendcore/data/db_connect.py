@@ -159,18 +159,20 @@ def time_str_from_rec(rec):
 
 
 @needs_db
-def read_one(db_nm, clct_nm, filters={}, no_id=False):
+def read_one(db_nm, clct_nm, filters=None, no_id=False):
     """
     Fetch one record that meets filters.
     """
+    filters = {} if filters is None else filters
     return database.read_one(db_nm, clct_nm, filters=filters,
                              no_id=no_id)
 
 
-def fetch_one(db_nm, clct_nm, filters={}, no_id=False):
+def fetch_one(db_nm, clct_nm, filters=None, no_id=False):
     """
     Deprecated: use `read_one()`.
     """
+    filters = {} if filters is None else filters
     _deprecated('fetch_one', 'read_one')
     return read_one(db_nm, clct_nm, filters=filters, no_id=no_id)
 
@@ -198,34 +200,38 @@ def num_deleted(del_obj):
 
 
 @needs_db
-def delete(db_nm, clct_nm, filters={}):
+def delete(db_nm, clct_nm, filters=None):
     """
     Delete one record that meets filters.
     """
+    filters = {} if filters is None else filters
     return database.delete(db_nm, clct_nm, filters=filters)
 
 
-def del_one(db_nm, clct_nm, filters={}):
+def del_one(db_nm, clct_nm, filters=None):
     """
     Deprecated: use `delete()`.
     """
+    filters = {} if filters is None else filters
     _deprecated('del_one', 'delete')
     return delete(db_nm, clct_nm, filters=filters)
 
 
 @needs_db
-def delete_many(db_nm, clct_nm, filters={}):
+def delete_many(db_nm, clct_nm, filters=None):
     """
     Delete many records that meet filters.
     """
+    filters = {} if filters is None else filters
     return database.delete_many(db_nm, clct_nm,
                                 filters=filters)
 
 
-def del_many(db_nm, clct_nm, filters={}):
+def del_many(db_nm, clct_nm, filters=None):
     """
     Deprecated: use `delete_many()`.
     """
+    filters = {} if filters is None else filters
     _deprecated('del_many', 'delete_many')
     return delete_many(db_nm, clct_nm, filters=filters)
 
@@ -255,8 +261,9 @@ def read(
     sort_fld: str = None,
     no_id: bool = False,
     limit: int = None,
-    filters: dict = {},
+    filters: dict = None,
 ):
+    filters = {} if filters is None else filters
     if not database:
         raise ValueError('No database is connected')
     return database.read(
@@ -281,11 +288,12 @@ def fetch_all(db_nm, clct_nm, sort=NO_SORT, sort_fld=None,
 
 
 @needs_db
-def select_cursor(db_nm, clct_nm, filters={}, sort=NO_SORT,
+def select_cursor(db_nm, clct_nm, filters=None, sort=NO_SORT,
                   sort_fld='_id', proj=NO_PROJ, limit=MAX_DB_INT):
     """
     A select that directly returns the db cursor.
     """
+    filters = {} if filters is None else filters
     return database.select_cursor(db_nm, clct_nm,
                                   filters=filters,
                                   sort=sort,
@@ -295,11 +303,12 @@ def select_cursor(db_nm, clct_nm, filters={}, sort=NO_SORT,
 
 
 @needs_db
-def select(db_nm, clct_nm, filters={}, sort=NO_SORT, sort_fld='_id',
+def select(db_nm, clct_nm, filters=None, sort=NO_SORT, sort_fld='_id',
            proj=NO_PROJ, limit=DOC_LIMIT, no_id=False, exclude_flds=None):
     """
     Select records from a collection matching filters.
     """
+    filters = {} if filters is None else filters
     return database.select(db_nm, clct_nm,
                            filters=filters,
                            sort=sort,

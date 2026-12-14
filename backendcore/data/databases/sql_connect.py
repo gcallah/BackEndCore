@@ -188,7 +188,8 @@ class SqlDB():
         self.mdata.create_all(engine)
         return new_table
 
-    def get_collect(self, clct_nm: str, doc={}, create_if_none=False):
+    def get_collect(self, clct_nm: str, doc=None, create_if_none=False):
+        doc = {} if doc is None else doc
         clct = self.mdata.tables.get(clct_nm)
         if clct is not None:
             # clct = self._add_extra_flds_from_doc(clct, doc)
@@ -317,11 +318,12 @@ class SqlDB():
             vals[field] = _to_sql_val(val)
         return vals
 
-    def _filter_to_where(self, clct, stmt, filter={}, vals=None):
+    def _filter_to_where(self, clct, stmt, filter=None, vals=None):
         """
         Converts a basic {field: val} filter to a WHERE clause
         Should add other mongo operators.
         """
+        filter = {} if filter is None else filter
         for fld_nm, val in filter.items():
             field = self.get_field(clct, fld_nm, create_if_none=True,
                                    sample=val)
@@ -353,11 +355,12 @@ class SqlDB():
     def _asmbl_read_stmt(
         self,
         collect,
-        filters: dict = {},
+        filters: dict = None,
         sort: int = NO_SORT,
         sort_fld: str = OBJ_ID_NM,
         limit: int = None,
     ):
+        filters = {} if filters is None else filters
         stmt = self._asmbl_sort_slct(collect, sort=sort, sort_fld=sort_fld)
         stmt = self._filter_to_where(collect, stmt, filters)
         stmt = self._filter_limit(stmt, limit)
@@ -367,7 +370,7 @@ class SqlDB():
         self,
         db_nm: str,
         clct_nm: str,
-        filters: dict = {},
+        filters: dict = None,
         sort: int = NO_SORT,
         sort_fld: str = OBJ_ID_NM,
         no_id: bool = False,
@@ -377,6 +380,7 @@ class SqlDB():
         Returns all docs from a collection.
         `sort` can be DESC, NO_SORT, or ASC.
         """
+        filters = {} if filters is None else filters
         all_docs = []
         clct = self.get_collect(clct_nm)
         if clct is None:
@@ -390,7 +394,8 @@ class SqlDB():
                 self._id_handler(rec, no_id)
         return all_docs
 
-    def read_one(self, db_nm, clct_nm, filters={}, no_id=False):
+    def read_one(self, db_nm, clct_nm, filters=None, no_id=False):
+        filters = {} if filters is None else filters
         res = self.read(db_nm, clct_nm, filters=filters,
                         no_id=no_id)
         if len(res):
@@ -403,12 +408,13 @@ class SqlDB():
                 del rec[fld_nm]
         return res
 
-    def select(self, db_nm, clct_nm, filters={}, sort=NO_SORT,
+    def select(self, db_nm, clct_nm, filters=None, sort=NO_SORT,
                sort_fld='_id', proj=NO_PROJ, limit=DOC_LIMIT,
                no_id=False, exclude_flds=None):
         """
         Select records from a collection matching filters.
         """
+        filters = {} if filters is None else filters
         if proj != NO_PROJ:
             raise NotImplementedError('select() proj, limit params')
         res = self.read(db_nm, clct_nm, filters=filters,
@@ -467,10 +473,11 @@ class SqlDB():
             return self.create(db_nm, clct_nm, update_dict)
         return self.update(db_nm, clct_nm, filters, update_dict)
 
-    def delete(self, db_nm, clct_nm, filters={}):
+    def delete(self, db_nm, clct_nm, filters=None):
         """
         Deletes documents matching the filters.
         """
+        filters = {} if filters is None else filters
         collect = self.get_collect(clct_nm)
         if collect is None:
             # As in Mongo, a missing collection just matches nothing.
@@ -488,10 +495,11 @@ class SqlDB():
         """
         return self.delete(db, clct_nm, filters={OBJ_ID_NM: id})
 
-    def delete_many(self, db_nm, clct_nm, filters={}):
+    def delete_many(self, db_nm, clct_nm, filters=None):
         """
         Delete many records that meet filters.
         """
+        filters = {} if filters is None else filters
         return self.delete(db_nm, clct_nm, filters=filters)
 
     def add_fld(self, db_nm, clct_nm, fld_nm, fld_data=''):

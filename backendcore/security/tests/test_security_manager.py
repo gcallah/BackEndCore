@@ -384,3 +384,9 @@ def test_sec_manager2_alias_warns_and_is_same_module():
     with pytest.warns(DeprecationWarning, match='sec_manager2'):
         old = importlib.import_module('backendcore.security.sec_manager2')
     assert old is sm
+
+
+def test_action_checks_do_not_share_api_key_list():
+    a, b = sm.ActionChecks(), sm.ActionChecks()
+    assert a.valid_api_keys == [] and b.valid_api_keys == []
+    assert a.valid_api_keys is not b.valid_api_keys

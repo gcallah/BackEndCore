@@ -251,11 +251,12 @@ class DataCollection(object):
         self.clear_cache()
         return ret
 
-    def delete_many(self, filters={}):
+    def delete_many(self, filters=None):
         """
         Deletes many records based on filters.
         Returns the DB result of the delete.
         """
+        filters = {} if filters is None else filters
         ret = dbc.delete_many(self.db_nm,
                               self.collect_nm,
                               filters)
