@@ -1,6 +1,6 @@
 """
 This module tests our code for database connectivity.
-For the moment, the tests will assume MongoDB.
+Driver calls are mocked on whichever driver DATABASE selects.
 """
 import random
 
@@ -35,10 +35,10 @@ MONGO_DB_OBJ = f'{MONGO_DB_LOC}.MongoDB'
 SQL_DB_LOC = f'{DBS_LOC}.sql_connect'
 SQL_DB_OBJ = f'{SQL_DB_LOC}.SqlDB'
 
-DB_OBJ = MONGO_DB_OBJ
+# Mock whichever driver class dbc.get_db() will instantiate:
+# MongoDB for MONGO, SqlDB for everything else (SQL, sqlite, sqlite_mem).
 db_type = os.environ.get('DATABASE', dbc.MONGO)
-if db_type == dbc.SQL:
-    DB_OBJ = SQL_DB_OBJ
+DB_OBJ = MONGO_DB_OBJ if db_type == dbc.MONGO else SQL_DB_OBJ
 
 
 def rand_fld_val():
