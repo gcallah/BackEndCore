@@ -112,9 +112,6 @@ overridden from the environment.</li>
 <dt><span class="kind">def</span> <code>now()</code></dt>
 <dd>Returns current UTC time. Drop timezone for now until we uniformly use tz aware dates.
 </dd>
-<dt><span class="kind">def</span> <code>old_now()</code></dt>
-<dd>
-</dd>
 <dt><span class="kind">def</span> <code>two_dig_yr_to_4(yr2)</code></dt>
 <dd>Decide what 4 digit year should correspond to a 2-digit year. xx &lt;= current + N do '20xx' xx &gt; current + N do '19xx' We judge it slighlty more likely we get 2022 data in 2021 than 1922 data... can adjust N as we find misguesses. This code only has a 79-year lifespan!
 </dd>

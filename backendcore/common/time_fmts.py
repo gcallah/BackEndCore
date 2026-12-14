@@ -163,10 +163,6 @@ def now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
 
-def old_now() -> dt.datetime:
-    return dt.datetime.utcnow()
-
-
 def two_dig_yr_to_4(yr2: str) -> str:
     """
     Decide what 4 digit year should correspond to a 2-digit year.
@@ -506,7 +502,6 @@ def days_between_date_strings(
 
 def main():
     print(f'{now()=}')
-    print(f'{old_now()=}')
 
 
 if __name__ == '__main__':

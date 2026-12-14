@@ -1,6 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from unittest.mock import patch
+
+import pytest
 
 import backendcore.security.utils as utl
 
@@ -24,3 +26,26 @@ def test_naive_dt_from_db(mock_extract_date):
     date comes out the other end.
     """
     assert utl.naive_dt_from_db(time_part=TEST_DATE)
+
+
+@pytest.mark.parametrize('stored, expected', [
+    # MongoDB hands back aware UTC times with a 'Z' suffix:
+    ('2026-01-15T12:00:00Z', datetime(2026, 1, 15, 12, 0)),
+    # ...in summer too (no daylight-saving shift):
+    ('2026-07-15T12:00:00Z', datetime(2026, 7, 15, 12, 0)),
+    # SQLite hands back naive UTC times:
+    ('2026-01-15T12:00:00', datetime(2026, 1, 15, 12, 0)),
+    # Any other offset is converted to UTC:
+    ('2026-01-15T12:00:00+05:00', datetime(2026, 1, 15, 7, 0)),
+])
+def test_naive_dt_from_db_is_utc(stored, expected):
+    dt = utl.naive_dt_from_db(time_part=stored)
+    assert dt == expected
+    assert dt.tzinfo is None
+
+
+def test_now_is_naive_utc():
+    t = utl.now()
+    assert t.tzinfo is None
+    assert abs(t - datetime.now(timezone.utc).replace(tzinfo=None)) \
+        < timedelta(seconds=5)

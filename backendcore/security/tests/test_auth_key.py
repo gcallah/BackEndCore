@@ -4,7 +4,7 @@ Tests auth_key.py
 """
 import os
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest import mock
 
 import pytest
@@ -140,3 +140,24 @@ def test_get_bad_user_key():
 
 def test_fetch_user_id_by_key(temp_user):
     assert akey.fetch_user_id_by_key(temp_user[uqry.KEY]) is not None
+
+
+KEY_ISSUED = datetime(2026, 1, 15, 12, 0)  # naive UTC, as stored
+
+
+@pytest.mark.parametrize('elapsed, expired', [
+    (akey.get_auth_key_ttl() - timedelta(minutes=1), False),
+    (akey.get_auth_key_ttl() + timedelta(minutes=1), True),
+])
+def test_key_expiry_uses_utc(elapsed, expired):
+    """
+    A MongoDB issue time ('...Z') used to come back as US/Eastern wall
+    time, making keys look 4-5 hours older than they were.
+    """
+    user = {uqry.ISSUE_TIME: KEY_ISSUED.isoformat() + 'Z'}
+    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+                           return_value=user), \
+         mock.patch('backendcore.data.db_connect.time_str_from_rec',
+                    autospec=True, side_effect=lambda rec: rec), \
+         mock.patch(NOW, autospec=True, return_value=KEY_ISSUED + elapsed):
+        assert akey.is_key_expired('a@b.com', 'any key') is expired

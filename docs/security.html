@@ -53,7 +53,7 @@ question application code asks.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 88 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 93 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -258,13 +258,10 @@ helpers.</li>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>now()</code></dt>
-<dd>Generates "now" in UTC.
-</dd>
-<dt><span class="kind">def</span> <code>naive_now()</code></dt>
-<dd>Generates "now" as TZ naive datetime.
+<dd>Generates "now" as a naive datetime in UTC.
 </dd>
 <dt><span class="kind">def</span> <code>naive_dt_from_db(time_rec, time_part)</code></dt>
-<dd>
+<dd>Turn a stored timestamp into a naive UTC datetime. MongoDB hands back an aware UTC time ('...Z'); SQLite a naive UTC one. Both come out the same way, comparable with `now()`.
 </dd>
 </dl>
 </section>

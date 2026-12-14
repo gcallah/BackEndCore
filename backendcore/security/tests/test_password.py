@@ -2,12 +2,13 @@
 """
 Tests password.py
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest import mock
 import os
 
 import pytest
 
+from backendcore.common.hashing import hash_str_and_salt
 import backendcore.users.query as uqry
 from backendcore.security.settings import PW_RESET_TOK_TTL
 
@@ -94,3 +95,46 @@ def test_expired_pw_reset_tok(temp_user):
                                  + timedelta(minutes=1))
         pwd.reset_pw(email=uqry.TEST_EMAIL, token=token, new_pw='new pw')
     assert not pwd.correct_pw(user[uqry.EMAIL], 'new pw')
+
+
+# Reset-token expiry, without a database: the user record is mocked.
+RESET_TOKEN = 'a-reset-token'
+RESET_SALT = 'some-salt'
+ISSUED = datetime(2026, 1, 15, 12, 0)  # naive UTC, as stored
+
+
+def _user_with_reset_tok():
+    return {
+        uqry.PW_RES_TOK: hash_str_and_salt(RESET_TOKEN, RESET_SALT),
+        uqry.PW_RES_SALT: RESET_SALT,
+        # As MongoDB returns it: aware UTC, 'Z' suffix.
+        uqry.PW_RES_TOK_ISS_TIME: ISSUED.isoformat() + 'Z',
+    }
+
+
+@pytest.mark.parametrize('elapsed, valid', [
+    (PW_RESET_TOK_TTL - timedelta(minutes=1), True),
+    (PW_RESET_TOK_TTL + timedelta(minutes=1), False),
+])
+def test_reset_tok_expiry_uses_utc(elapsed, valid):
+    """
+    The issue time and `now` must both be UTC: comparing with local time
+    moved the expiry by the server's UTC offset.
+    """
+    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+                           return_value=_user_with_reset_tok()), \
+         mock.patch('backendcore.data.db_connect.time_str_from_rec',
+                    autospec=True, side_effect=lambda rec: rec), \
+         mock.patch('backendcore.security.utils.now', autospec=True,
+                    return_value=ISSUED + elapsed):
+        assert pwd.is_valid_reset_tok('a@b.com', RESET_TOKEN) is valid
+
+
+def test_reset_tok_wrong_token():
+    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+                           return_value=_user_with_reset_tok()), \
+         mock.patch('backendcore.data.db_connect.time_str_from_rec',
+                    autospec=True, side_effect=lambda rec: rec), \
+         mock.patch('backendcore.security.utils.now', autospec=True,
+                    return_value=ISSUED):
+        assert not pwd.is_valid_reset_tok('a@b.com', 'not-the-token')
