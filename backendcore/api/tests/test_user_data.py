@@ -110,12 +110,15 @@ def test_req_pw_reset(a_user_email):
     assert resp.status_code == OK
 
 
-def test_req_pw_reset_not_ok():
+def test_req_pw_reset_unknown_email(a_user_email):
     """
-    An invalid email should fail a password reset request.
+    An unknown email gets exactly the answer a real one does, so the
+    route can't be used to find out who has an account.
     """
-    resp = TEST_CLIENT.get(f'{ep.PW_RESET_TOK_W_NS}/bad_email')
-    assert resp.status_code == NOT_ACCEPTABLE
+    unknown = TEST_CLIENT.get(f'{ep.PW_RESET_TOK_W_NS}/nobody@erols.com')
+    known = TEST_CLIENT.get(f'{ep.PW_RESET_TOK_W_NS}/{a_user_email}')
+    assert unknown.status_code == known.status_code == OK
+    assert unknown.json == known.json
 
 
 def test_pw_reset_ok(a_user_email):

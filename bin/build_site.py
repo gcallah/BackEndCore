@@ -44,16 +44,16 @@ start.</p>
 <tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
 <tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key. 400 without email or password; 409 if the user exists.</td></tr>
 <tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
-<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
+<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link if the email has an account; the answer is the same either way. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token. 406 for a blank password or a bad or expired token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
-<tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists.</td></tr>
+<tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists. Needs that user's own auth key, or one the <code>read_users</code> protocol permits to read; anyone else gets 403 whether or not the user exists.</td></tr>
 <tr><td>DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Deletes a user. Needs that user's own auth key, or a key the <code>delete_users</code> security protocol permits to delete. 401 without a known key; 403 otherwise.</td></tr>
 <tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>. 406 if email, subject or message is missing.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/read</code></td><td>Lists stored contact requests, oldest first. Requires an auth key that the <code>read_contacts</code> security protocol permits to read; otherwise 403.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON, without its secrets (pass phrase, API keys, codes). Needs a key the <code>manage_protocols</code> protocol permits to read; 401 without a known key, 403 otherwise.</td></tr>
-<tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
+<tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether the caller may perform an action under a protocol. Needs an auth key, and <code>&lt;user&gt;</code> must be the caller; an unknown protocol answers <code>false</code>.</td></tr>
 <tr><td>GET</td><td><code>/Text/fields</code></td><td>Describes the fields of a text record.</td></tr>
 <tr><td>GET</td><td><code>/Text/form</code></td><td>Describes the form for adding, querying or updating text.</td></tr>
 <tr><td>GET</td><td><code>/Text/read</code></td><td>Returns all text blocks as a dict keyed by title.</td></tr>

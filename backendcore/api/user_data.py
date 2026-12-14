@@ -41,7 +41,11 @@ import backendcore.emailer.pw_reset as pwr
 import backendcore.security.auth_key as ak
 import backendcore.security.password as pw
 import backendcore.security.sec_manager as sm
-from backendcore.security.constants import DELETE_USERS, READ_CONTACTS
+from backendcore.security.constants import (
+    DELETE_USERS,
+    READ_CONTACTS,
+    READ_USERS,
+)
 import backendcore.security.settings as secset
 import backendcore.users.login as lgn
 import backendcore.users.query as uqry
@@ -155,6 +159,8 @@ class Login(Resource):
 
 
 TEST_ENV = 'test'
+RESET_REQUESTED = ('If that email has an account, a password reset link '
+                   'has been sent to it.')
 
 
 @api.route(f'/{PW_RESET_TOK}/<email>')
@@ -163,7 +169,6 @@ class ReqPwReset(Resource):
     Handles requests for a token to reset a user's password.
     """
     @api.response(HTTPStatus.OK.value, 'Success')
-    @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.response(HTTPStatus.INTERNAL_SERVER_ERROR.value,
                   'Reset email could not be sent')
     @api.doc(params={TEST_ENV:
@@ -171,13 +176,15 @@ class ReqPwReset(Resource):
                      'on servers with ALLOW_TEST_RESET_URL=1. (OPTIONAL)'})
     def get(self, email):
         """
-        Sends password reset link to user.
+        Sends a password reset link, if `email` has an account. The answer
+        is the same either way, so it can't be used to find accounts.
         """
         email = normalize_email(email)
         args = acmn.get_args_from_req(request)
         tok = pw.create_pw_reset_token(email)
         if not tok:
-            raise wz.NotAcceptable(f"Can't create password reset: {email=}")
+            logger.info('Password reset requested for an unknown email.')
+            return {MESSAGE: RESET_REQUESTED}
         seconds = secset.get_pw_reset_ttl_seconds()
         # pw_reset decides whether the test front end is allowed.
         testing_env = str(args.get(TEST_ENV, '')).strip().lower() in (
@@ -190,7 +197,7 @@ class ReqPwReset(Resource):
             logger.exception('Could not send password reset email.')
             raise wz.InternalServerError(
                 'Could not send the password reset email.')
-        return {MESSAGE: 'Password reset token sent.'}
+        return {MESSAGE: RESET_REQUESTED}
 
 
 NEW_PW = 'new_password'
@@ -245,7 +252,7 @@ class IsValidKey(Resource):
             raise wz.Unauthorized('Auth key missing from headers.')
         valid = ak.is_valid_key_only(auth_key)
         if not valid:
-            raise wz.Unauthorized(f'Invalid login key: {auth_key=}')
+            raise wz.Unauthorized('Invalid or expired auth key.')
         else:
             return {AUTH_KEY: 'valid'}
 
@@ -279,12 +286,21 @@ class User(Resource):
             raise wz.NotFound(f'Error deleting user {user_id}: {e}')
         return {MESSAGE: f'User {user_id} deleted'}
 
+    @api.doc(security=ak.AUTH)
     @api.response(HTTPStatus.OK.value, 'OK')
+    @api.response(HTTPStatus.UNAUTHORIZED.value, 'Unauthorized')
+    @api.response(HTTPStatus.FORBIDDEN.value, 'Action not permitted')
     @api.response(HTTPStatus.NOT_FOUND.value, 'User not found')
     def get(self, user_id):
         """
-        Returns 200 if a user exists, 404 otherwise
+        Returns 200 if a user exists, 404 otherwise. Needs that user's own
+        auth key, or one the read_users security protocol permits to READ:
+        anyone else gets 403 whether or not the user exists.
         """
+        user_id = normalize_email(user_id)
+        caller_id, auth_key = acmn.require_caller(request)
+        if caller_id != user_id:
+            acmn.check_permitted(READ_USERS, sm.READ, caller_id, auth_key)
         if uqry.exists(user_id):
             return {MESSAGE: f'User {user_id} exists'}
         else:

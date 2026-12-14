@@ -14,6 +14,7 @@ from backendcore.common.constants import (
     AUTH,
 )
 
+import backendcore.security.auth_key as ak
 import backendcore.security.sec_manager as sm
 from backendcore.security.constants import NOT_PERMITTED
 import backendcore.users.query as uqry
@@ -120,16 +121,17 @@ def user_from_auth_key(request):
 def require_caller(request):
     """
     Returns (user_id, auth_key) for the caller of a protected route.
-    Raises Unauthorized (401) when the auth key is missing or belongs to no
-    user: only a known caller gets as far as a protocol check (403).
+    Raises Unauthorized (401) when the auth key is missing, expired, or
+    belongs to no user: only a known caller gets as far as a protocol
+    check (403).
     Otherwise, a protocol action left with no checks would let any
     non-empty header through.
     """
     user_id, auth_key = user_from_auth_key(request)
     if not auth_key:
         raise wz.Unauthorized('Auth key missing from headers.')
-    if not user_id:
-        raise wz.Unauthorized('Invalid auth key.')
+    if not user_id or not ak.is_valid_key(user_id, auth_key):
+        raise wz.Unauthorized('Invalid or expired auth key.')
     return user_id, auth_key
 
 

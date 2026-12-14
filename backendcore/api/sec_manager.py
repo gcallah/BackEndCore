@@ -52,11 +52,21 @@ class RetrieveProtocol(Resource):
 @api.expect(parser)
 class IsPermitted(Resource):
     @api.response(HTTPStatus.OK.value, 'Success')
+    @api.response(HTTPStatus.UNAUTHORIZED.value, 'Unauthorized')
+    @api.response(HTTPStatus.FORBIDDEN.value, 'May only ask about yourself')
     def get(self, protocol, action, user):
+        """
+        Is the caller permitted `action` under `protocol`? Callers may only
+        ask about themselves: `user` must be the owner of the auth key, so
+        the route can't be used to learn about other accounts. An unknown
+        protocol or action is simply not permitted.
+        """
+        caller_id, auth_key = acmn.require_caller(request)
+        if normalize_email(user) != caller_id:
+            raise wz.Forbidden('You may only ask about yourself.')
         try:
-            auth_key = acmn.get_auth_key_from_request(request)
-            user = normalize_email(user)
-            return {IS_PERMITTED: sm.is_permitted(protocol, action, user,
-                                                  auth_key)}
-        except ValueError as e:
-            raise wz.NotAcceptable(str(e))
+            permitted = sm.is_permitted(protocol, action, caller_id,
+                                        auth_key)
+        except ValueError:
+            permitted = False
+        return {IS_PERMITTED: permitted}

@@ -47,16 +47,16 @@ start.</p>
 <tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
 <tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key. 400 without email or password; 409 if the user exists.</td></tr>
 <tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
-<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
+<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link if the email has an account; the answer is the same either way. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token. 406 for a blank password or a bad or expired token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
-<tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists.</td></tr>
+<tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists. Needs that user's own auth key, or one the <code>read_users</code> protocol permits to read; anyone else gets 403 whether or not the user exists.</td></tr>
 <tr><td>DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Deletes a user. Needs that user's own auth key, or a key the <code>delete_users</code> security protocol permits to delete. 401 without a known key; 403 otherwise.</td></tr>
 <tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>. 406 if email, subject or message is missing.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/read</code></td><td>Lists stored contact requests, oldest first. Requires an auth key that the <code>read_contacts</code> security protocol permits to read; otherwise 403.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON, without its secrets (pass phrase, API keys, codes). Needs a key the <code>manage_protocols</code> protocol permits to read; 401 without a known key, 403 otherwise.</td></tr>
-<tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
+<tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether the caller may perform an action under a protocol. Needs an auth key, and <code>&lt;user&gt;</code> must be the caller; an unknown protocol answers <code>false</code>.</td></tr>
 <tr><td>GET</td><td><code>/Text/fields</code></td><td>Describes the fields of a text record.</td></tr>
 <tr><td>GET</td><td><code>/Text/form</code></td><td>Describes the form for adding, querying or updating text.</td></tr>
 <tr><td>GET</td><td><code>/Text/read</code></td><td>Returns all text blocks as a dict keyed by title.</td></tr>
@@ -77,7 +77,7 @@ parsing and reading the auth key from headers) that every namespace shares.</p>
 ./all_local.sh      # local MongoDB
 DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 
-<p class="tests">Tests: 75 test functions in 9 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 84 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="__init__">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>
@@ -120,7 +120,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dd>Returns (user_id, auth_key) from the request's auth-key header. Either may be None. Safe for requests without a JSON body.
 </dd>
 <dt><span class="kind">def</span> <code>require_caller(request)</code></dt>
-<dd>Returns (user_id, auth_key) for the caller of a protected route. Raises Unauthorized (401) when the auth key is missing or belongs to no user: only a known caller gets as far as a protocol check (403). Otherwise, a protocol action left with no checks would let any non-empty header through.
+<dd>Returns (user_id, auth_key) for the caller of a protected route. Raises Unauthorized (401) when the auth key is missing, expired, or belongs to no user: only a known caller gets as far as a protocol check (403). Otherwise, a protocol action left with no checks would let any non-empty header through.
 </dd>
 <dt><span class="kind">def</span> <code>check_permitted(protocol, action, user_id, auth_key)</code></dt>
 <dd>Raise Forbidden unless security protocol `protocol` permits `action`. Missing credentials, or a protocol that isn't set up, make `is_permitted()` raise ValueError: that is a refusal, not a server error.
@@ -169,7 +169,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dt><span class="kind">class</span> <code>IsPermitted</code></dt>
 <dd>
 <ul class="methods">
-<li><code>.get(protocol, action, user)</code></li>
+<li><code>.get(protocol, action, user)</code> — Is the caller permitted `action` under `protocol`? Callers may only ask about themselves: `user` must be the owner of the auth key, so the route can't be used to learn about other accounts. An unknown protocol or action is simply not permitted.</li>
 </ul>
 </dd>
 </dl>
@@ -232,7 +232,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dt><span class="kind">class</span> <code>ReqPwReset</code></dt>
 <dd>Handles requests for a token to reset a user's password.
 <ul class="methods">
-<li><code>.get(email)</code> — Sends password reset link to user.</li>
+<li><code>.get(email)</code> — Sends a password reset link, if `email` has an account. The answer is the same either way, so it can't be used to find accounts.</li>
 </ul>
 </dd>
 <dt><span class="kind">class</span> <code>ResetPassword</code></dt>
@@ -251,7 +251,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dd>Delete a user if credentials are OK.
 <ul class="methods">
 <li><code>.delete(user_id)</code> — Deletes a user. Needs either that user's own valid auth key, or a key that the delete_users security protocol permits to DELETE. 401 without a known key; 403 with one that may not delete this user.</li>
-<li><code>.get(user_id)</code> — Returns 200 if a user exists, 404 otherwise</li>
+<li><code>.get(user_id)</code> — Returns 200 if a user exists, 404 otherwise. Needs that user's own auth key, or one the read_users security protocol permits to READ: anyone else gets 403 whether or not the user exists.</li>
 </ul>
 </dd>
 <dt><span class="kind">class</span> <code>Contact</code></dt>

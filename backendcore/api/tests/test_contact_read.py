@@ -4,6 +4,8 @@ Tests for the protected GET /UserData/contact/read endpoint.
 from http.client import FORBIDDEN, OK, UNAUTHORIZED
 from unittest.mock import patch
 
+import pytest
+
 import backendcore.api.endpoints as ep
 import backendcore.api.user_data as ud
 from backendcore.common.constants import AUTH
@@ -11,6 +13,18 @@ from backendcore.security.constants import READ_CONTACTS
 import backendcore.security.sec_manager as sm
 
 TEST_CLIENT = ep.app.test_client()
+
+
+@pytest.fixture(autouse=True)
+def keys_valid():
+    """
+    The faked auth keys here count as current (not expired) keys.
+    """
+    with patch('backendcore.security.auth_key.is_valid_key',
+               autospec=True, return_value=True):
+        yield
+
+
 URL = ep.CONTACT_READ_W_NS
 SEC_MANAGER = 'backendcore.security.sec_manager'
 CONTACTS = [{'email': 'visitor@example.com', 'subject': 'Hello',
