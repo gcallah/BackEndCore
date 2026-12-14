@@ -57,6 +57,10 @@ list-to-dict conversion (single or combined keys), regex search and choices.</li
 choices, and range fields with low and high values).</li>
 <li><strong>form_filler.py</strong>: fills in a form interactively from a
 notebook or the command line.</li>
+<li><strong>entity.py</strong>: building blocks for a simple data entity:
+<code>Entity</code> (cached CRUD over one collection, keyed by one field),
+<code>FieldSet</code> and <code>Form</code>. <code>templates</code> and
+<code>text</code> are built from them.</li>
 <li><strong>map.py</strong>: immutable code-to-meaning maps
 (<code>Map</code>) and two-way maps (<code>BiMap</code>).</li>
 <li><strong>to_json.py</strong>: turns any object in the system into JSON,
@@ -65,7 +69,7 @@ calling nested <code>to_json()</code> methods and lifting
 </ul>
 <p>See also <a href="databases.html">data/databases</a> for the drivers.</p>
 
-<p class="tests">Tests: 135 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 141 test functions in 8 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="caching">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/caching.py">caching.py</a></h3>
@@ -224,6 +228,44 @@ calling nested <code>to_json()</code> methods and lifting
 </dd>
 <dt><span class="kind">def</span> <code>create_table(table_nm, columns, key_fld, from_table)</code></dt>
 <dd>Note: This has only been implemented for SQL for now.
+</dd>
+</dl>
+</section>
+<section class="module" id="entity">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/entity.py">entity.py</a></h3>
+<p class="moddoc">Building blocks for a simple data entity: a cached collection keyed by one field, its field descriptions, and its query form.</p>
+<dl>
+<dt><span class="kind">class</span> <code>Entity</code></dt>
+<dd>CRUD access to one collection through a DataCollection cache. The cache is registered on first use (and again after tests clear it).
+<ul class="methods">
+<li><code>.cache()</code></li>
+<li><code>.needs_cache(fn)</code> — Decorator for functions that use this entity's cache directly.</li>
+<li><code>.fetch_list()</code></li>
+<li><code>.fetch_dict()</code></li>
+<li><code>.fetch_codes()</code> — The key of every record.</li>
+<li><code>.fetch_by_key(key_val)</code></li>
+<li><code>.is_valid(key_val)</code></li>
+<li><code>.get_choices()</code></li>
+<li><code>.add(rec)</code></li>
+<li><code>.delete(key_val)</code></li>
+<li><code>.update(key_val, update_dict, upsert)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>FieldSet</code></dt>
+<dd>Accessors for a dict of field descriptions.
+<ul class="methods">
+<li><code>.get_flds()</code></li>
+<li><code>.get_fld_names()</code></li>
+<li><code>.get_disp_name(fld_nm)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>Form</code></dt>
+<dd>Accessors for a list of query-form field descriptions.
+<ul class="methods">
+<li><code>.get_form()</code></li>
+<li><code>.get_form_descr()</code> — For Swagger!</li>
+<li><code>.get_fld_names()</code></li>
+</ul>
 </dd>
 </dl>
 </section>

@@ -123,6 +123,10 @@ list-to-dict conversion (single or combined keys), regex search and choices.</li
 choices, and range fields with low and high values).</li>
 <li><strong>form_filler.py</strong>: fills in a form interactively from a
 notebook or the command line.</li>
+<li><strong>entity.py</strong>: building blocks for a simple data entity:
+<code>Entity</code> (cached CRUD over one collection, keyed by one field),
+<code>FieldSet</code> and <code>Form</code>. <code>templates</code> and
+<code>text</code> are built from them.</li>
 <li><strong>map.py</strong>: immutable code-to-meaning maps
 (<code>Map</code>) and two-way maps (<code>BiMap</code>).</li>
 <li><strong>to_json.py</strong>: turns any object in the system into JSON,
@@ -215,14 +219,15 @@ helpers.</li>
 adding new ones. Each entity has three modules:</p>
 <ul>
 <li><strong>fields.py</strong>: field descriptions (names, display
-names, types).</li>
-<li><strong>form.py</strong>: a query form built from those fields, also used
-to describe the API in Swagger.</li>
-<li><strong>query.py</strong>: CRUD functions on a
-<code>DataCollection</code> cache, guarded by
-<code>@needs_template_cache</code>.</li>
+names, types), wrapped in a <code>FieldSet</code>.</li>
+<li><strong>form.py</strong>: a query form built from those fields, wrapped
+in a <code>Form</code>; also used to describe the API in Swagger.</li>
+<li><strong>query.py</strong>: CRUD functions from an <code>Entity</code>,
+configured with the database, collection and key field.</li>
 </ul>
-<p><a href="text.html">text</a> follows the same pattern.</p>
+<p>The three helper classes live in <a href="data.html">data/entity.py</a>,
+so a new entity is mostly configuration. <a href="text.html">text</a>
+follows the same pattern.</p>
 """),
     ('text', 'text', 'text — editable site text',
      'Site text blocks keyed by title, edited through the API.',

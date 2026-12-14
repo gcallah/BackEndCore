@@ -1,11 +1,10 @@
 """
-This is our interface to our us text data.
+This is our interface to our text data.
 We never expect our users to add or delete texts,
 so we make no provisions for that.
 """
 import backendcore.common.time_fmts as tfmt
-
-from backendcore.data.caching import needs_cache, get_cache
+from backendcore.data.entity import Entity
 
 from backendcore.text.fields import (
     EDITOR,
@@ -18,42 +17,17 @@ DB = 'textDB'
 COLLECT = 'dmmText'
 CACHE_NM = COLLECT
 
+_texts = Entity(DB, COLLECT, key_fld=TITLE, sort_fld=TITLE,
+                cache_nm=CACHE_NM)
 
-def needs_text_cache(fn):
-    """
-    Should be used to decorate any function that uses datacollection methods.
-    """
-    return needs_cache(fn, CACHE_NM, DB,
-                       COLLECT,
-                       key_fld=TITLE,
-                       sort_fld=TITLE)
-
-
-def is_valid(code):
-    texts = fetch_dict()
-    return code in texts
-
-
-@needs_text_cache
-def fetch_list():
-    """
-    Fetch all texts: returns a list
-    """
-    return get_cache(CACHE_NM).fetch_list()
-
-
-@needs_text_cache
-def fetch_dict():
-    return get_cache(CACHE_NM).fetch_dict()
-
-
-def fetch_codes():
-    """
-    Fetch all text codes
-    """
-    texts = fetch_dict()
-    return list(texts.keys())
-
+needs_text_cache = _texts.needs_cache
+is_valid = _texts.is_valid
+fetch_list = _texts.fetch_list
+fetch_dict = _texts.fetch_dict
+fetch_codes = _texts.fetch_codes
+fetch_by_key = _texts.fetch_by_key
+add = _texts.add
+delete = _texts.delete
 
 TEST_TITLE = 'Some Title'
 
@@ -63,31 +37,16 @@ TEST_TEXT = {
 }
 
 
-@needs_text_cache
-def add(text_dict):
-    return get_cache(CACHE_NM).add(text_dict)
-
-
-@needs_text_cache
-def delete(title):
-    return get_cache(CACHE_NM).delete(title)
-
-
-@needs_text_cache
 def update(title, text, editor, upsert=False):
-    update_dict = {}
-    update_dict[TEXT] = text
-    update_dict[LAST_EDIT] = str(tfmt.today())
-    update_dict[EDITOR] = editor
-    return get_cache(CACHE_NM).update(title, update_dict, upsert=upsert)
-
-
-@needs_text_cache
-def fetch_by_key(title):
     """
-    Get a single entry by term.
+    Replace a text, stamping who edited it and when.
     """
-    return get_cache(CACHE_NM).fetch_by_key(title)
+    update_dict = {
+        TEXT: text,
+        LAST_EDIT: str(tfmt.today()),
+        EDITOR: editor,
+    }
+    return _texts.update(title, update_dict, upsert=upsert)
 
 
 def main():

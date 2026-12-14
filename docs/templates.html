@@ -34,81 +34,31 @@
 adding new ones. Each entity has three modules:</p>
 <ul>
 <li><strong>fields.py</strong>: field descriptions (names, display
-names, types).</li>
-<li><strong>form.py</strong>: a query form built from those fields, also used
-to describe the API in Swagger.</li>
-<li><strong>query.py</strong>: CRUD functions on a
-<code>DataCollection</code> cache, guarded by
-<code>@needs_template_cache</code>.</li>
+names, types), wrapped in a <code>FieldSet</code>.</li>
+<li><strong>form.py</strong>: a query form built from those fields, wrapped
+in a <code>Form</code>; also used to describe the API in Swagger.</li>
+<li><strong>query.py</strong>: CRUD functions from an <code>Entity</code>,
+configured with the database, collection and key field.</li>
 </ul>
-<p><a href="text.html">text</a> follows the same pattern.</p>
+<p>The three helper classes live in <a href="data.html">data/entity.py</a>,
+so a new entity is mostly configuration. <a href="text.html">text</a>
+follows the same pattern.</p>
 
 <p class="tests">Tests: 18 test functions in 3 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/templates/tests"><code>backendcore/templates/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="fields">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/fields.py">fields.py</a></h3>
-<dl>
-<dt><span class="kind">def</span> <code>get_flds()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_disp_name(fld_nm)</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="form">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/form.py">form.py</a></h3>
 <p class="moddoc">This module provides a sample query form.</p>
-<dl>
-<dt><span class="kind">def</span> <code>get_form()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_form_descr()</code></dt>
-<dd>For Swagger!
-</dd>
-<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="query">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/query.py">query.py</a></h3>
 <p class="moddoc">This is our interface to some template data.</p>
-<dl>
-<dt><span class="kind">def</span> <code>needs_template_cache(fn)</code></dt>
-<dd>Should be used to decorate any function that uses datacollection methods.
-</dd>
-<dt><span class="kind">def</span> <code>is_valid(code)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>fetch_list()</code></dt>
-<dd>Fetch all templates: returns a list
-</dd>
-<dt><span class="kind">def</span> <code>fetch_dict()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_choices()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>fetch_codes()</code></dt>
-<dd>Fetch all template codes
-</dd>
-<dt><span class="kind">def</span> <code>fetch_by_key(term)</code></dt>
-<dd>Get a single entry by term.
-</dd>
-<dt><span class="kind">def</span> <code>add(template_dict)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>delete(reg_code)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>update(code, update_dict)</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 
 </main>

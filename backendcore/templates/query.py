@@ -1,7 +1,7 @@
 """
 This is our interface to some template data.
 """
-from backendcore.data.caching import needs_cache, get_cache
+from backendcore.data.entity import Entity
 
 from backendcore.templates.fields import (
     CODE,
@@ -11,52 +11,18 @@ from backendcore.templates.fields import (
 DB = 'testDB'  # dbc.someDB
 COLLECT = 'Template'
 
+_templates = Entity(DB, COLLECT, key_fld=CODE)
 
-def needs_template_cache(fn):
-    """
-    Should be used to decorate any function that uses datacollection methods.
-    """
-    return needs_cache(fn, COLLECT, DB, COLLECT, key_fld=CODE)
-
-
-def is_valid(code):
-    templates = fetch_dict()
-    return code in templates
-
-
-@needs_template_cache
-def fetch_list():
-    """
-    Fetch all templates: returns a list
-    """
-    return get_cache(COLLECT).fetch_list()
-
-
-@needs_template_cache
-def fetch_dict():
-    return get_cache(COLLECT).fetch_dict()
-
-
-@needs_template_cache
-def get_choices():
-    return get_cache(COLLECT).get_choices()
-
-
-def fetch_codes():
-    """
-    Fetch all template codes
-    """
-    choices = get_choices()
-    return list(choices.keys())
-
-
-@needs_template_cache
-def fetch_by_key(term):
-    """
-    Get a single entry by term.
-    """
-    return get_cache(COLLECT).fetch_by_key(term)
-
+needs_template_cache = _templates.needs_cache
+is_valid = _templates.is_valid
+fetch_list = _templates.fetch_list
+fetch_dict = _templates.fetch_dict
+get_choices = _templates.get_choices
+fetch_codes = _templates.fetch_codes
+fetch_by_key = _templates.fetch_by_key
+add = _templates.add
+delete = _templates.delete
+update = _templates.update
 
 TEST_CODE = 'GC'
 
@@ -64,21 +30,6 @@ TEST_SAMPLE = {
     CODE: TEST_CODE,
     NAME: 'Region du Callahan le Magnifique',
 }
-
-
-@needs_template_cache
-def add(template_dict):
-    return get_cache(COLLECT).add(template_dict)
-
-
-@needs_template_cache
-def delete(reg_code):
-    return get_cache(COLLECT).delete(reg_code)
-
-
-@needs_template_cache
-def update(code, update_dict):
-    return get_cache(COLLECT).update(code, update_dict)
 
 
 def main():

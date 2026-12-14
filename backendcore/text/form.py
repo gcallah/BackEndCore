@@ -3,6 +3,7 @@ This module provides a sample query form.
 """
 
 import backendcore.data.form_filler as ff
+from backendcore.data.entity import Form
 
 from backendcore.text.fields import (
     TITLE,
@@ -25,19 +26,10 @@ FORM_FLDS = [
 ]
 
 
-def get_form() -> list:
-    return FORM_FLDS
-
-
-def get_form_descr():
-    """
-    For Swagger!
-    """
-    return ff.get_form_descr(FORM_FLDS)
-
-
-def get_fld_names() -> list:
-    return ff.get_fld_names(FORM_FLDS)
+_form = Form(FORM_FLDS)
+get_form = _form.get_form
+get_form_descr = _form.get_form_descr  # For Swagger!
+get_fld_names = _form.get_fld_names
 
 
 def main():

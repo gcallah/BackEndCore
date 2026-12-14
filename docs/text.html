@@ -40,63 +40,19 @@ the editor. It follows the same <code>fields</code> / <code>form</code> /
 <h2 id="reference">Module reference</h2>
 <section class="module" id="fields">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/text/fields.py">fields.py</a></h3>
-<dl>
-<dt><span class="kind">def</span> <code>get_flds()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_disp_name(fld_nm)</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="form">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/text/form.py">form.py</a></h3>
 <p class="moddoc">This module provides a sample query form.</p>
-<dl>
-<dt><span class="kind">def</span> <code>get_form()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>get_form_descr()</code></dt>
-<dd>For Swagger!
-</dd>
-<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="query">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/text/query.py">query.py</a></h3>
-<p class="moddoc">This is our interface to our us text data. We never expect our users to add or delete texts, so we make no provisions for that.</p>
+<p class="moddoc">This is our interface to our text data. We never expect our users to add or delete texts, so we make no provisions for that.</p>
 <dl>
-<dt><span class="kind">def</span> <code>needs_text_cache(fn)</code></dt>
-<dd>Should be used to decorate any function that uses datacollection methods.
-</dd>
-<dt><span class="kind">def</span> <code>is_valid(code)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>fetch_list()</code></dt>
-<dd>Fetch all texts: returns a list
-</dd>
-<dt><span class="kind">def</span> <code>fetch_dict()</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>fetch_codes()</code></dt>
-<dd>Fetch all text codes
-</dd>
-<dt><span class="kind">def</span> <code>add(text_dict)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>delete(title)</code></dt>
-<dd>
-</dd>
 <dt><span class="kind">def</span> <code>update(title, text, editor, upsert)</code></dt>
-<dd>
-</dd>
-<dt><span class="kind">def</span> <code>fetch_by_key(title)</code></dt>
-<dd>Get a single entry by term.
+<dd>Replace a text, stamping who edited it and when.
 </dd>
 </dl>
 </section>

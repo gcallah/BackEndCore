@@ -3,6 +3,7 @@ from backendcore.data.form_filler import (
     DISP_NAME,
 )
 import backendcore.data.fields as cflds
+from backendcore.data.entity import FieldSet
 
 EDITOR = 'Editor'
 EDITOR_DISP_NAME = EDITOR
@@ -34,16 +35,10 @@ FIELDS = {
 }
 
 
-def get_flds() -> dict:
-    return FIELDS
-
-
-def get_fld_names() -> list:
-    return cflds.get_fld_names(FIELDS)
-
-
-def get_disp_name(fld_nm: str) -> dict:
-    return cflds.get_disp_name(FIELDS, fld_nm)
+_fields = FieldSet(FIELDS)
+get_flds = _fields.get_flds
+get_fld_names = _fields.get_fld_names
+get_disp_name = _fields.get_disp_name
 
 
 def main():
