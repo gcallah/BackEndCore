@@ -20,8 +20,6 @@ from backendcore.common.constants import (  # noqa F401
 )
 from backendcore.common.clients import (
     CAT,
-    FIN,
-    get_client_code,
     get_client_db,
 )
 import backendcore.data.db_connect as dbc
@@ -400,15 +398,9 @@ def fetch_all() -> None:
     Gets all the security protocols from the db and puts them in protocols
     """
     if len(protocols) < 1:
-        if get_client_code() == FIN:
-            logger.info('Adding finsight protocol.')
-            protocols[FINSIGHT_NAME] = FINSIGHT_PROTOCOL
-        else:
-            data_list = dbc.fetch_all(SEC_DB,
-                                      SEC_COLLECT,
-                                      no_id=True)
-            for protocol_json in data_list:
-                add(protocol_from_json(protocol_json))
+        data_list = dbc.fetch_all(SEC_DB, SEC_COLLECT, no_id=True)
+        for protocol_json in data_list:
+            add(protocol_from_json(protocol_json))
 
 
 @needs_protocols
@@ -499,11 +491,6 @@ GOOD_PROTOCOL = SecProtocol(TEST_NAME,
                             read=GOOD_SEC_CHECKS,
                             update=GOOD_SEC_CHECKS,
                             delete=GOOD_SEC_CHECKS)
-
-FINSIGHT_NAME = 'FinsightIndex'
-FINSIGHT_SEC_CHECKS = ActionChecks(api_key=True,
-                                   valid_api_keys=['FINSIGHT_API_KEY2025'])
-FINSIGHT_PROTOCOL = SecProtocol(FINSIGHT_NAME, read=FINSIGHT_SEC_CHECKS)
 
 
 def main():

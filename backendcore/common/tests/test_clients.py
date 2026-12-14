@@ -1,9 +1,12 @@
+from unittest.mock import patch
+
 import pytest
 
 import backendcore.common.clients as cl
 import backendcore.common.valid as vld
 
 BAD_CODE = 'Surely not a good client code'
+NO_DB_CODE = 'NODB'
 
 
 def test_get_client_code():
@@ -16,8 +19,9 @@ def test_get_client_db():
         assert cl.get_client_db() in cl.VALID_DBS
 
 
+@patch.dict(cl.CLIENT_TABLE, {NO_DB_CODE: {cl.DB_NM: None}})
 def test_get_client_no_db():
-    cl.client_code = cl.CLIENT_HAS_NO_DB
+    cl.client_code = NO_DB_CODE
     assert cl.get_client_db() is None
 
 
@@ -34,7 +38,7 @@ def test_get_sales_email():
 
 def test_get_no_sales_email():
     cl.client_code = cl.CLIENT_HAS_NO_EMAIL
-    cl.get_sales_email() is None
+    assert cl.get_sales_email() is None
 
 
 def test_get_sales_email_bad_code():

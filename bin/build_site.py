@@ -75,8 +75,8 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <ul>
 <li><strong>clients.py</strong>: BackEndCore serves several client
 applications. The <code>CLIENT_CODE</code> environment variable picks one
-(<code>CAT</code>, <code>DMM</code> (the default), <code>FIN</code>,
-<code>MFC</code> or <code>TUG</code>). The client code sets which database holds
+(<code>CAT</code>, <code>DMM</code> (the default), <code>MFC</code> or
+<code>TUG</code>). The client code sets which database holds
 users and security protocols, and where contact-form email goes.</li>
 <li><strong>time_fmts.py</strong>: the largest module here. It covers date
 validation, period arithmetic (beginning of period, conversion factors between

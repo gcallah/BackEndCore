@@ -8,7 +8,6 @@ import pytest
 from unittest.mock import patch
 import os
 
-from backendcore.common.clients import FIN
 import backendcore.data.db_connect as dbc
 import backendcore.users.query as uqry
 
@@ -381,14 +380,3 @@ def test_delete_user_from_protocol_invalid_action(temp_protocol):
         sm.add_to_db(temp_protocol)
         NEW_TEST_USER = 'tester@test.com'
         sm.delete_user_from_protocol(TEST_NAME, NEW_TEST_USER, ['fake action'])
-
-
-@patch('backendcore.security.sec_manager2.get_client_code',
-       autospec=True, return_value=FIN)
-def test_finsight_fetch_all(mock_client_code):
-    """
-    If client_code is FIN, we should get the Finsight protocol loaded.
-    """
-    sm.refresh_all()
-    sm.fetch_all()
-    assert sm.exists(sm.FINSIGHT_NAME)
