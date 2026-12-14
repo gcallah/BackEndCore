@@ -1,5 +1,6 @@
 import random
 from datetime import datetime
+import pytest
 from unittest.mock import Mock, patch
 
 import backendcore.data.db_connect as dbc
@@ -126,3 +127,11 @@ def test_fetch_contacts_oldest_first():
     finally:
         for subject in subjects:
             _delete_contacts(subject)
+
+
+@pytest.mark.parametrize('email, subject, message', [
+    ('', 's', 'm'), ('a@b.com', '', 'm'), ('a@b.com', 's', ''),
+])
+def test_process_contact_form_missing_field(email, subject, message):
+    with pytest.raises(ct.ContactFormError):
+        ct.process_contact_form(email, subject, message)

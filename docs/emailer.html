@@ -50,7 +50,7 @@ with a logged warning.</li>
 treated as case-insensitive.</li>
 </ul>
 
-<p class="tests">Tests: 23 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 24 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_send">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/api_send.py">api_send.py</a></h3>
@@ -78,6 +78,9 @@ treated as case-insensitive.</li>
 </dd>
 <dt><span class="kind">def</span> <code>send_contact_email(email, subject, message, project)</code></dt>
 <dd>Sends the information provided by the sender to the backend client's sales email. Returns SendGrid's status code, or None if nothing was sent.
+</dd>
+<dt><span class="kind">class</span> <code>ContactFormError</code></dt>
+<dd>The contact form is missing a required field.
 </dd>
 <dt><span class="kind">def</span> <code>process_contact_form(email, subject, message, project)</code></dt>
 <dd>Stores the contact request, then emails it to the client's sales address. Storing comes first, so a failed email doesn't lose the request; a failed store is logged and the email is still sent. Email, subject and message fields are mandatory, whereas project is optional.

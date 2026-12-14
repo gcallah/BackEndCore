@@ -138,3 +138,27 @@ def test_reset_tok_wrong_token():
          mock.patch('backendcore.security.utils.now', autospec=True,
                     return_value=ISSUED):
         assert not pwd.is_valid_reset_tok('a@b.com', 'not-the-token')
+
+
+def test_reset_pw_blank_password():
+    with pytest.raises(ValueError):
+        pwd.reset_pw('anyone@example.com', 'tok', '')
+
+
+def test_reset_pw_bad_token():
+    with mock.patch.object(pwd, 'is_valid_reset_tok', return_value=False):
+        with pytest.raises(pwd.InvalidResetTokenError):
+            pwd.reset_pw('anyone@example.com', 'tok', 'NewPass123!')
+
+
+def test_reset_tok_invalid_when_none_requested():
+    """
+    A user who never asked for a reset has blank token fields: that is
+    an invalid token, not a crash parsing the blank issue time.
+    """
+    user = {uqry.PW_RES_TOK: '', uqry.PW_RES_SALT: '',
+            uqry.PW_RES_TOK_ISS_TIME: ''}
+    with mock.patch.object(uqry, 'fetch_by_key', return_value=user):
+        assert not pwd.is_valid_reset_tok('anyone@example.com', 'tok')
+        with pytest.raises(pwd.InvalidResetTokenError):
+            pwd.reset_pw('anyone@example.com', 'tok', 'NewPass123!')

@@ -90,6 +90,12 @@ def send_contact_email(email: str,
     return resp
 
 
+class ContactFormError(ValueError):
+    """
+    The contact form is missing a required field.
+    """
+
+
 def process_contact_form(email: str,
                          subject: str,
                          message: str,
@@ -103,11 +109,11 @@ def process_contact_form(email: str,
     optional.
     """
     if not email:
-        raise ValueError("No email provided.")
+        raise ContactFormError("No email provided.")
     elif not subject:
-        raise ValueError("No subject provided.")
+        raise ContactFormError("No subject provided.")
     elif not message:
-        raise ValueError("No message provided.")
+        raise ContactFormError("No message provided.")
     try:
         add_contact_to_db(email, subject, message, project)
     except Exception:

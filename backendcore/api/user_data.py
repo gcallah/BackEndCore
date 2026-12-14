@@ -2,6 +2,7 @@
 User data endpoints.
 """
 from http import HTTPStatus
+import logging
 
 from flask import request
 from flask_restx import fields, Namespace, Resource
@@ -24,7 +25,11 @@ from backendcore.common.constants import (
     PHONE,
     AUTH_KEY,
 )
-from backendcore.emailer.contact import fetch_contacts, process_contact_form
+from backendcore.emailer.contact import (
+    ContactFormError,
+    fetch_contacts,
+    process_contact_form,
+)
 from backendcore.emailer.user_email import normalize_email
 import backendcore.emailer.contact_form as ctf
 from backendcore.emailer.contact_form import (
@@ -48,6 +53,8 @@ from backendcore.users.query import (
     PASSWORD,
     ORG,
 )
+
+logger = logging.getLogger(__name__)
 
 api = Namespace(USER_DATA, 'Data about our users.')
 parser = api.parser()
@@ -97,21 +104,24 @@ class SignUp(Resource):
     """
     @api.expect(signup_fields)
     @api.response(HTTPStatus.OK.value, 'Success')
-    @api.response(HTTPStatus.CONFLICT.value, 'Conflict')
+    @api.response(HTTPStatus.BAD_REQUEST.value, 'Email or password missing')
+    @api.response(HTTPStatus.CONFLICT.value, 'User already exists')
     def post(self):
         """
         Create user and return an auth key.
-        The major failure we anticipate is when the user already exists.
         """
-        args = request.json
+        args = request.get_json(silent=True) or {}
+        email = args.get(EMAIL)
+        password = args.get(PASSWORD)
+        if not email or not password:
+            raise wz.BadRequest('Email and password are required.')
         try:
-            first = args.get(FIRST_NAME, '')
-            last = args.get(LAST_NAME, '')
-            auth_key = signup(normalize_email(args[EMAIL]), args[PASSWORD],
-                              first, last, args.get(ORG))
-            return {AUTH_KEY: auth_key}
-        except ValueError as e:
-            raise wz.Conflict(f'Could not sign up user: {str(e)}')
+            auth_key = signup(normalize_email(email), password,
+                              args.get(FIRST_NAME, ''),
+                              args.get(LAST_NAME, ''), args.get(ORG))
+        except uqry.UserExistsError:
+            raise wz.Conflict('A user with that email already exists.')
+        return {AUTH_KEY: auth_key}
 
 
 login_fields = api.model('Login', {
@@ -132,8 +142,9 @@ class Login(Resource):
         """
         Login and return an auth key.
         """
-        email = request.json.get(EMAIL, '')
-        password = request.json.get(PASSWORD, '')
+        args = request.get_json(silent=True) or {}
+        email = args.get(EMAIL) or ''
+        password = args.get(PASSWORD) or ''
         if not password:
             raise wz.Unauthorized("Password cannot be blank.")
         auth_key = lgn.login(normalize_email(email), password)
@@ -153,6 +164,8 @@ class ReqPwReset(Resource):
     """
     @api.response(HTTPStatus.OK.value, 'Success')
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
+    @api.response(HTTPStatus.INTERNAL_SERVER_ERROR.value,
+                  'Reset email could not be sent')
     @api.doc(params={TEST_ENV:
                      'In a testing environment. (OPTIONAL; default: false)'})
     def get(self, email):
@@ -170,9 +183,12 @@ class ReqPwReset(Resource):
             testing_env = False
         try:
             pwr.send_pw_reset(tok, email, seconds, testing_env=testing_env)
-        except ValueError as e:
-            raise wz.NotAcceptable('Perhaps you forgot to set base url env '
-                                   + f'var? {e}')
+        except ValueError:
+            # Server configuration (base URL, sender, mail method): our
+            # problem, not the caller's, and not theirs to see.
+            logger.exception('Could not send password reset email.')
+            raise wz.InternalServerError(
+                'Could not send the password reset email.')
         return {MESSAGE: 'Password reset token sent.'}
 
 
@@ -198,13 +214,16 @@ class ResetPassword(Resource):
         """
         Resets the user's password if they have a valid token.
         """
+        args = request.get_json(silent=True) or {}
+        new_pw = args.get(NEW_PW) or ''
+        if not new_pw:
+            raise wz.NotAcceptable('New password cannot be blank.')
         try:
-            args = request.json
-            return pw.reset_pw(args.get(USER_ID, ''),
-                               args.get(PW_RESET_TOK, ''),
-                               args.get(NEW_PW, ''))
-        except Exception as err:
-            raise wz.NotAcceptable(f'Password reset error: {str(err)}')
+            pw.reset_pw(normalize_email(args.get(USER_ID) or ''),
+                        args.get(PW_RESET_TOK) or '', new_pw)
+        except pw.InvalidResetTokenError:
+            raise wz.NotAcceptable('Invalid or expired reset token.')
+        return {MESSAGE: 'Password reset.'}
 
 
 @api.route(f'/{VALID_KEY}')
@@ -291,7 +310,7 @@ class Contact(Resource):
         """
         Receives a new contact request.
         """
-        json = request.json
+        json = request.get_json(silent=True) or {}
         email = json.get(EMAIL, None)
         subject = json.get(SUBJECT, None)
         project = json.get(PROJECT, None)
@@ -299,9 +318,9 @@ class Contact(Resource):
 
         try:
             process_contact_form(email, subject, message, project)
-            return {CONTACT: True}
-        except Exception as err:
-            raise wz.NotAcceptable(f'Contact Form error: {str(err)}')
+        except ContactFormError as err:
+            raise wz.NotAcceptable(f'Contact form error: {err}')
+        return {CONTACT: True}
 
 
 CONTACT_FORM = 'Contact Form'

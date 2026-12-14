@@ -31,7 +31,7 @@ def signup(email: str,
 
     Raises
     -------
-    ValueError if user already exists.
+    usr.UserExistsError (a ValueError) if the user already exists.
     """
     _exists(email)
     _create_user(email, pw, fname, lname, org)
@@ -40,7 +40,7 @@ def signup(email: str,
 
 def _exists(email: str):
     if usr.exists(email):
-        raise ValueError("A user with that email already exists.")
+        raise usr.UserExistsError("A user with that email already exists.")
 
 
 def _create_user(email: str,

@@ -86,18 +86,24 @@ def fetch_user(user_id: str):
     return fetch_by_key(user_id)
 
 
+class UserExistsError(ValueError):
+    """
+    A user with this email already exists.
+    """
+
+
 @needs_db_name
 def create_user(email: str, firstname: str, lastname: str,
                 passwd: str, salt: str, org: str = None,
                 auth_key: str = ''):
     """
     Creates a new user.
-    If the user email exists, raise ValueError.
+    If the user email exists, raise UserExistsError (a ValueError).
     Otherwise, return the new user's id.
     We hash the password here.
     """
     if exists(email):
-        raise ValueError(f'{email=} already exists in userDB')
+        raise UserExistsError(f'{email=} already exists in userDB')
     else:
         hashed_pw = hash_str_and_salt(passwd, salt)
         return dbc.create(db_name, USER_COLLECT,

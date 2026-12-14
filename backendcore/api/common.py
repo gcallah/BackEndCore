@@ -64,7 +64,7 @@ def get_args_from_str(param_str: str):
         for param in params:
             key_val = param.split(KEY_VAL_SEP)
             args[key_val[KEY]] = key_val[VAL]
-    except Exception as err:
+    except (AttributeError, IndexError) as err:
         raise ValueError(f'Bad param string: {param_str=}; {err=}')
     return args
 

@@ -42,14 +42,14 @@ start.</p>
 <tr><td>GET, POST</td><td><code>/hello</code></td><td>Health check: returns <code>{"message": "Hello, World!"}</code>.</td></tr>
 <tr><td>GET</td><td><code>/Endpoints/read</code></td><td>Lists every route and its documentation.</td></tr>
 <tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
-<tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key.</td></tr>
+<tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key. 400 without email or password; 409 if the user exists.</td></tr>
 <tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
 <tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link.</td></tr>
-<tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token.</td></tr>
+<tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token. 406 for a blank password or a bad or expired token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
 <tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists.</td></tr>
 <tr><td>DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Deletes a user. Needs that user's own auth key, or a key the <code>delete_users</code> security protocol permits to delete. 401 without a known key; 403 otherwise.</td></tr>
-<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>.</td></tr>
+<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>. 406 if email, subject or message is missing.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/read</code></td><td>Lists stored contact requests, oldest first. Requires an auth key that the <code>read_contacts</code> security protocol permits to read; otherwise 403.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON, without its secrets (pass phrase, API keys, codes). Needs a key the <code>manage_protocols</code> protocol permits to read; 401 without a known key, 403 otherwise.</td></tr>
@@ -62,6 +62,10 @@ start.</p>
 <tr><td>GET</td><td><code>/swagger.json</code>, <code>/</code></td><td>OpenAPI spec and Swagger UI.</td></tr>
 </tbody>
 </table>
+<p>Routes answer with a 4xx code only for the errors listed. Anything
+unexpected, such as the database being down or a server setting missing,
+is a 500 whose message reveals nothing; the server logs the real cause.</p>
+
 <p class="note"><code>api/common.py</code> holds request helpers (argument
 parsing and reading the auth key from headers) that every namespace shares.</p>
 

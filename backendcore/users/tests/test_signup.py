@@ -69,7 +69,7 @@ def test_signup_already_exists():
         fname='s',
         lname='c',
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(uqry.UserExistsError):
         signup(
             email=email,
             pw='someotherpw',

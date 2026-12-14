@@ -46,12 +46,22 @@ def _gen_token() -> str:
     return str(uuid.uuid4())
 
 
+class InvalidResetTokenError(ValueError):
+    """
+    The password-reset token is wrong, expired, or for an unknown user.
+    """
+
+
 def reset_pw(email: str, token: str, new_pw: str):
     """
     Resets the user's password.
+    Raises ValueError for a blank new password, and InvalidResetTokenError
+    (a ValueError) for a bad token.
     """
+    if not new_pw:
+        raise ValueError("New password cannot be blank.")
     if not is_valid_reset_tok(email, token):
-        raise ValueError("Invalid authorization token.")
+        raise InvalidResetTokenError("Invalid or expired reset token.")
     salt = utl.gen_salt()
     hashed_pw = hash_str_and_salt(new_pw, salt)
     uqry.update_pw(email, salt, hashed_pw)
@@ -62,11 +72,12 @@ def is_valid_reset_tok(email: str, token: str) -> bool:
     if not user:
         return False
     pw_res_tok = user.get(uqry.PW_RES_TOK)
-    issue_dt = utl.naive_dt_from_db(
-        time_rec=user.get(uqry.PW_RES_TOK_ISS_TIME))
     salt = user.get(uqry.PW_RES_SALT)
-    if not pw_res_tok or not salt:
+    issue_time = user.get(uqry.PW_RES_TOK_ISS_TIME)
+    # No reset requested (or one already used): these are blank.
+    if not pw_res_tok or not salt or not issue_time:
         return False
+    issue_dt = utl.naive_dt_from_db(time_rec=issue_time)
     hashed_token = hash_str_and_salt(token, salt)
     if hashed_token != pw_res_tok:
         return False

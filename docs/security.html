@@ -53,7 +53,7 @@ question application code asks.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 95 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 98 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -150,8 +150,11 @@ helpers.</li>
 <dt><span class="kind">def</span> <code>create_pw_reset_token(email)</code></dt>
 <dd>Generates a password reset token and saves it to the user.
 </dd>
+<dt><span class="kind">class</span> <code>InvalidResetTokenError</code></dt>
+<dd>The password-reset token is wrong, expired, or for an unknown user.
+</dd>
 <dt><span class="kind">def</span> <code>reset_pw(email, token, new_pw)</code></dt>
-<dd>Resets the user's password.
+<dd>Resets the user's password. Raises ValueError for a blank new password, and InvalidResetTokenError (a ValueError) for a bad token.
 </dd>
 <dt><span class="kind">def</span> <code>is_valid_reset_tok(email, token)</code></dt>
 <dd>

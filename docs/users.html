@@ -97,8 +97,11 @@ shared resources.</li>
 <dt><span class="kind">def</span> <code>fetch_user(user_id)</code></dt>
 <dd>Deprecated: use `fetch_by_key()`.
 </dd>
+<dt><span class="kind">class</span> <code>UserExistsError</code></dt>
+<dd>A user with this email already exists.
+</dd>
 <dt><span class="kind">def</span> <code>create_user(email, firstname, lastname, passwd, salt, org, auth_key)</code></dt>
-<dd>Creates a new user. If the user email exists, raise ValueError. Otherwise, return the new user's id. We hash the password here.
+<dd>Creates a new user. If the user email exists, raise UserExistsError (a ValueError). Otherwise, return the new user's id. We hash the password here.
 </dd>
 <dt><span class="kind">def</span> <code>delete(user_id)</code></dt>
 <dd>Deletes a user. If the user user_id doesn't exist, raise ValueError. Otherwise, return SUCCESS
