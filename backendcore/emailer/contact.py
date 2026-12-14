@@ -1,8 +1,11 @@
+import logging
 from typing import NoReturn
 
 from backendcore.common.clients import get_sales_email
 
 from backendcore.emailer.api_send import send_mail
+
+logger = logging.getLogger(__name__)
 
 
 def add_contact_to_db(email: str,
@@ -26,6 +29,10 @@ def send_contact_email(email: str,
     sales email.
     """
     to_email = get_sales_email()
+    if not to_email:
+        logger.warning('SALES_EMAIL is not set: contact request %r was '
+                       'not emailed.', subject)
+        return None
     resp = send_mail(to_emails=to_email,
                      subject=subject,
                      content=message,

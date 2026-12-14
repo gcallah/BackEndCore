@@ -21,7 +21,7 @@ def is_number(n) -> bool:
 
 
 def main():
-    print(f'{is_valid_email("gcallah@mac.com")=}')
+    print(f'{is_valid_email("test@example.com")=}')
 
 
 if __name__ == '__main__':

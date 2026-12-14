@@ -60,7 +60,7 @@ def send_mail(to_emails: str, subject: str, content: str,
 
 
 def main():
-    send_mail(to_emails='gcallah@mac.com', subject='Test Send',
+    send_mail(to_emails='test@example.com', subject='Test Send',
               content='Test content.')
 
 

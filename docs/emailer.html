@@ -39,13 +39,14 @@ without SendGrid.</li>
 email. <code>MAIL_METHOD</code> chooses <code>api</code> or <code>smtp</code>,
 and the link points at <code>FRONTEND_BASE_URL</code>.</li>
 <li><strong>contact.py</strong> and <strong>contact_form.py</strong>: the
-contact form. The form logs each request to the database and forwards it to the
-client's sales email.</li>
+contact form. It emails each request to <code>SALES_EMAIL</code>, and skips
+the send with a logged warning if that isn't set. Storing requests in the
+database (<code>add_contact_to_db</code>) is still a stub.</li>
 <li><strong>user_email.py</strong>: normalizes email addresses, since they're
 treated as case-insensitive.</li>
 </ul>
 
-<p class="tests">Tests: 15 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 17 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_send">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/api_send.py">api_send.py</a></h3>

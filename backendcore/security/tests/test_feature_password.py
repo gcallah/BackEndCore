@@ -4,12 +4,12 @@ import backendcore.security.feature_password as ftpw
 TEST_GOOD_PSWD = 'This should be a fine password 2day!'
 TEST_BAD_PSWD = '2short'
 
-TEST_GOOD_USER = 'gcallah@mac.com'
+TEST_GOOD_USER = 'test@example.com'
 
 
 @pytest.fixture(scope='function')
 def temp_pswd():
-    _id = ftpw.add_password(TEST_GOOD_PSWD, 'gcallah@mac.com')
+    _id = ftpw.add_password(TEST_GOOD_PSWD, 'test@example.com')
     yield
     ftpw.del_password_by_id(_id)
 

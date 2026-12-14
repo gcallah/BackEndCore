@@ -9,7 +9,7 @@ import backendcore.emailer.pw_reset as pwr
 
 BACKENDCORE_EMAILER = 'backendcore.emailer'
 
-TEST_EMAIL = 'gcallah@mac.com'
+TEST_EMAIL = 'test@example.com'
 ABRITARY_RESET_TIME = 10
 FAKE_RESET_TOKEN = 'kjshjkaskashf'
 BAD_METHOD = 'Bad method!'

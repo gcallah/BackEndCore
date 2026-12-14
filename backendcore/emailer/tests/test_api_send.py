@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import backendcore.emailer.api_send as asend
 
-TEST_TO = 'gcallah@mac.com'
+TEST_TO = 'test@example.com'
 TEST_SUBJ = 'Test Email'
 TEST_CONTENT = 'Some nonsense!'
 FILE_NM = 'test.txt'

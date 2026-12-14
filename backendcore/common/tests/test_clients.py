@@ -31,13 +31,15 @@ def test_get_client_db_bad_code():
         cl.get_client_db()
 
 
-def test_get_sales_email():
-    cl.client_code = cl.CLIENT_HAS_EMAIL
+def test_get_sales_email(monkeypatch):
+    cl.client_code = cl.DMM
+    monkeypatch.setenv(cl.SALES_EMAIL_VAR, 'sales@example.com')
     assert vld.is_valid_email(cl.get_sales_email())
 
 
-def test_get_no_sales_email():
-    cl.client_code = cl.CLIENT_HAS_NO_EMAIL
+def test_get_no_sales_email(monkeypatch):
+    cl.client_code = cl.DMM
+    monkeypatch.delenv(cl.SALES_EMAIL_VAR, raising=False)
     assert cl.get_sales_email() is None
 
 

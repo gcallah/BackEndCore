@@ -2,7 +2,8 @@ import os
 import backendcore.data.db_connect as dbc
 
 CLIENT_CODE = 'CLIENT_CODE'
-SALES_EMAIL = 'sales_email'
+# The contact form emails requests to this address; set per deployment.
+SALES_EMAIL_VAR = 'SALES_EMAIL'
 DB_NM = 'db'
 CAT = 'CAT'
 CAT_DB = 'catDB'
@@ -19,12 +20,10 @@ client_code = None
 VALID_CODES = [CAT, DMM, MFC, TUG]
 CODES_W_DB = [CAT, DMM, MFC]
 VALID_DBS = [CAT_DB, DMM_DB, MFC_DB, TUG_DB]
-CLIENT_HAS_EMAIL = DMM
-CLIENT_HAS_NO_EMAIL = CAT
 
 CLIENT_TABLE = {
     CAT: {DB_NM: CAT_DB},
-    DMM: {DB_NM: DMM_DB, SALES_EMAIL: 'seanc@datamixmaster.com'},
+    DMM: {DB_NM: DMM_DB},
     MFC: {DB_NM: MFC_DB},
     TUG: {DB_NM: TUG_DB},
 }
@@ -49,4 +48,10 @@ def get_client_db():
 
 
 def get_sales_email():
-    return get_client().get(SALES_EMAIL)
+    """
+    The address contact-form requests go to, from the SALES_EMAIL
+    environment variable; None if it isn't set.
+    Raises ValueError for a bad client code, like the other getters.
+    """
+    get_client()
+    return os.environ.get(SALES_EMAIL_VAR) or None

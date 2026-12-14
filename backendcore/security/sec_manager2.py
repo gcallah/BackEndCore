@@ -5,7 +5,6 @@ Attempts to add a name a second time will fail with a ValueError.
 """
 import logging
 from copy import deepcopy
-import os
 from functools import wraps
 
 from backendcore.common.constants import (  # noqa F401
@@ -19,14 +18,10 @@ from backendcore.common.constants import (  # noqa F401
     CODES,
 )
 from backendcore.common.clients import (
-    CAT,
     get_client_db,
 )
 import backendcore.data.db_connect as dbc
 import backendcore.users.query as uqry
-from backendcore.security.constants import (
-    JOURNAL,
-)
 
 import backendcore.security.api_key as apik
 import backendcore.security.auth_key as ak
@@ -422,18 +417,6 @@ def add_to_db(protocol):
     return ret
 
 
-JOURNAL_CODE = os.environ.get('JOURNAL_CODE', CAT)
-
-
-def fetch_journal_protocol_name() -> str:
-    """
-    We are assuming that CAT is the default journal for now
-    This code should move: security should not have to know about
-    JOURNAL_CODE.
-    """
-    return JOURNAL
-
-
 def add_user_to_protocol(
     protocol_name: str,
     user_id: str,
@@ -494,7 +477,7 @@ GOOD_PROTOCOL = SecProtocol(TEST_NAME,
 
 
 def main():
-    create = ActionChecks(valid_users=['gcallah@mac.com'],
+    create = ActionChecks(valid_users=['test@example.com'],
                           auth_key=True)
     sp = SecProtocol('test protocol', create=create)
     print(f'{sp=}')

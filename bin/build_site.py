@@ -48,7 +48,7 @@ start.</p>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
 <tr><td>GET, DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists, or deletes one (auth key required).</td></tr>
-<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Records a contact request and emails it to the client's sales address.</td></tr>
+<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Emails a contact request to the address in <code>SALES_EMAIL</code>.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
@@ -77,7 +77,8 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 applications. The <code>CLIENT_CODE</code> environment variable picks one
 (<code>CAT</code>, <code>DMM</code> (the default), <code>MFC</code> or
 <code>TUG</code>). The client code sets which database holds
-users and security protocols, and where contact-form email goes.</li>
+users and security protocols. Contact-form email goes to the address in
+the <code>SALES_EMAIL</code> environment variable.</li>
 <li><strong>time_fmts.py</strong>: the largest module here. It covers date
 validation, period arithmetic (beginning of period, conversion factors between
 frequencies, quarters), weekday maths, and ISO 8601 / RFC 3339 conversion,
@@ -167,8 +168,9 @@ without SendGrid.</li>
 email. <code>MAIL_METHOD</code> chooses <code>api</code> or <code>smtp</code>,
 and the link points at <code>FRONTEND_BASE_URL</code>.</li>
 <li><strong>contact.py</strong> and <strong>contact_form.py</strong>: the
-contact form. The form logs each request to the database and forwards it to the
-client's sales email.</li>
+contact form. It emails each request to <code>SALES_EMAIL</code>, and skips
+the send with a logged warning if that isn't set. Storing requests in the
+database (<code>add_contact_to_db</code>) is still a stub.</li>
 <li><strong>user_email.py</strong>: normalizes email addresses, since they're
 treated as case-insensitive.</li>
 </ul>
@@ -267,7 +269,7 @@ make all_tests        # flake8 + pytest for every package (MongoDB by default;
 <p>Configuration is entirely through environment variables. The main ones are
 <code>DATABASE</code>, <code>LOCAL_MONGO</code>, <code>CLIENT_CODE</code>,
 <code>MONGO_PASSWD</code>, <code>SENDGRID_API_KEY</code>,
-<code>MAIL_METHOD</code> and <code>FRONTEND_BASE_URL</code>. Each package page
+<code>MAIL_METHOD</code>, <code>SALES_EMAIL</code> and <code>FRONTEND_BASE_URL</code>. Each package page
 lists the ones it reads.</p>
 """
 

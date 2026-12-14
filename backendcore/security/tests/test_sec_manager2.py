@@ -311,14 +311,6 @@ def test_is_not_permitted_bad_phrase(mock_auth_key, temp_protocol):
                                phrase='Bad phrase')
 
 
-def test_fetch_journal_protocol_name():
-    """
-    This needs impprovement but I'm not sure how we want to go around testing
-    different environment variables
-    """
-    assert isinstance(sm.fetch_journal_protocol_name(), str)
-
-
 def test_checks_from_json():
     test_json = GOOD_SEC_CHECKS.to_json()
     checks = sm.checks_from_json(test_json)
