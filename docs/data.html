@@ -43,8 +43,9 @@
 </tbody>
 </table>
 <p>Decorate functions that touch the database with <code>@needs_db</code>,
-which connects on first use. Setting <code>TEST_DB=1</code> prefixes every
-database name with <code>test_</code>.</p>
+which connects on first use. Note: <code>TEST_DB=1</code> (set by
+<code>make tests</code>) does <em>not</em> currently separate test data:
+tests use the same database names as the application.</p>
 <ul>
 <li><strong>caching.py</strong>: <code>DataCollection</code> is an in-memory
 cache over one collection. It loads lazily, fetches by key or field value,

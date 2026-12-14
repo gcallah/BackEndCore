@@ -41,6 +41,8 @@ API_KEYS = 'api_keys'
 PASSWORD = 'password'
 PROT_NM = 'protocol_name'
 SEC_COLLECT = 'security_protocols'
+# Stored with a protocol, but never sent in API responses:
+SECRET_FIELDS = [PASSWORD, API_KEYS, CODES]
 USERS = 'users'
 
 
@@ -160,6 +162,16 @@ class ActionChecks(object):
             del json_checks[CODES]
         return json_checks
 
+    def to_public_json(self):
+        """
+        Like to_json(), minus the secrets (pass phrase, API keys, codes):
+        for API responses. to_json() is for storing in the DB.
+        """
+        json_checks = self.to_json()
+        for secret in SECRET_FIELDS:
+            json_checks.pop(secret, None)
+        return json_checks
+
     def is_valid_auth_key(self, user_id: str, auth_key: str) -> bool:
         auth_user = uqry.fetch_id_by_auth_key(auth_key)
         return user_id == auth_user
@@ -246,6 +258,18 @@ class SecProtocol(object):
             DELETE: self.delete.to_json(),
         }
         return prot
+
+    def to_public_json(self):
+        """
+        Like to_json(), minus each action's secrets: for API responses.
+        """
+        return {
+            PROT_NM: self.name,
+            CREATE: self.create.to_public_json(),
+            READ: self.read.to_public_json(),
+            UPDATE: self.update.to_public_json(),
+            DELETE: self.delete.to_public_json(),
+        }
 
     def get_name(self):
         return self.name

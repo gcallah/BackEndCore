@@ -117,6 +117,22 @@ def user_from_auth_key(request):
     return user_id, auth_key
 
 
+def require_caller(request):
+    """
+    Returns (user_id, auth_key) for the caller of a protected route.
+    Raises Unauthorized (401) when the auth key is missing or belongs to no
+    user: only a known caller gets as far as a protocol check (403).
+    Otherwise, a protocol action left with no checks would let any
+    non-empty header through.
+    """
+    user_id, auth_key = user_from_auth_key(request)
+    if not auth_key:
+        raise wz.Unauthorized('Auth key missing from headers.')
+    if not user_id:
+        raise wz.Unauthorized('Invalid auth key.')
+    return user_id, auth_key
+
+
 def check_permitted(protocol: str, action: str, user_id, auth_key) -> None:
     """
     Raise Forbidden unless security protocol `protocol` permits `action`.

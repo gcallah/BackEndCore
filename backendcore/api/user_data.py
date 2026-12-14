@@ -36,7 +36,7 @@ import backendcore.emailer.pw_reset as pwr
 import backendcore.security.auth_key as ak
 import backendcore.security.password as pw
 import backendcore.security.sec_manager as sm
-from backendcore.security.constants import READ_CONTACTS
+from backendcore.security.constants import DELETE_USERS, READ_CONTACTS
 import backendcore.security.settings as secset
 import backendcore.users.login as lgn
 import backendcore.users.query as uqry
@@ -239,28 +239,20 @@ class User(Resource):
     @api.response(HTTPStatus.OK.value, 'OK')
     @api.response(HTTPStatus.UNAUTHORIZED.value, 'Unauthorized')
     @api.expect(parser)
+    @api.response(HTTPStatus.FORBIDDEN.value, 'Action not permitted')
+    @api.response(HTTPStatus.NOT_FOUND.value, 'User not found')
     def delete(self, user_id):
         """
-        If the headers contain a valid key, responds with 200-OK;
-        401-unauthorized otherwise.
+        Deletes a user. Needs either that user's own valid auth key, or a
+        key that the delete_users security protocol permits to DELETE.
+        401 without a known key; 403 with one that may not delete this
+        user.
         """
-        """
-        Temporarily commenting this out until MFC stuff is settled
-        hdrs = acmn.get_req_headers(request)
-        if ak.AUTH not in hdrs:
-            raise wz.Unauthorized('Login key missing from headers.')
-        else:
-            auth_key = hdrs[ak.AUTH]
-        valid = ak.is_valid_key(user_id, auth_key)
-        if not valid:
-            raise wz.Unauthorized(f'Invalid login: {user_id=}')
-        else:
-            try:
-                uqry.delete(user_id)
-            except ValueError as e:
-                raise wz.NotFound(e)
-            return {MESSAGE: f'User {user_id} deleted'}
-        """
+        user_id = normalize_email(user_id)
+        caller_id, auth_key = acmn.require_caller(request)
+        if not ak.is_valid_key(user_id, auth_key):
+            acmn.check_permitted(DELETE_USERS, sm.DELETE, caller_id,
+                                 auth_key)
         try:
             uqry.delete(user_id)
         except ValueError as e:
@@ -339,11 +331,12 @@ class ContactRead(Resource):
     protocol must permit READ for the caller's auth key.
     """
     @api.response(HTTPStatus.OK.value, 'Success')
+    @api.response(HTTPStatus.UNAUTHORIZED.value, 'Unauthorized')
     @api.response(HTTPStatus.FORBIDDEN.value, 'Action not permitted')
     def get(self):
         """
         Returns all stored contact requests, oldest first.
         """
-        user_id, auth_key = acmn.user_from_auth_key(request)
+        user_id, auth_key = acmn.require_caller(request)
         acmn.check_permitted(READ_CONTACTS, sm.READ, user_id, auth_key)
         return {CONTACTS: fetch_contacts()}

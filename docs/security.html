@@ -53,7 +53,7 @@ question application code asks.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 94 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 95 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -93,7 +93,7 @@ helpers.</li>
 <dd>Returns True if the key has expired.
 </dd>
 <dt><span class="kind">def</span> <code>is_valid_key(user_id, auth_key)</code></dt>
-<dd>Returns whether key is valid.
+<dd>Returns whether `auth_key` is `user_id`'s current, unexpired key. An empty key is never valid: users without a key store an empty one.
 </dd>
 <dt><span class="kind">def</span> <code>fetch_user_id_by_key(auth_key)</code></dt>
 <dd>
@@ -172,6 +172,7 @@ helpers.</li>
 <dd>The defaults will mean no checks.
 <ul class="methods">
 <li><code>.to_json()</code></li>
+<li><code>.to_public_json()</code> — Like to_json(), minus the secrets (pass phrase, API keys, codes): for API responses. to_json() is for storing in the DB.</li>
 <li><code>.is_valid_auth_key(user_id, auth_key)</code></li>
 <li><code>.is_valid_api_key(user_id, api_key)</code></li>
 <li><code>.is_valid_pass_phrase(user_id, pass_phrase)</code> — This is a temporary expedient!</li>
@@ -185,6 +186,7 @@ helpers.</li>
 <dd>The defaults will mean no checks for anything.
 <ul class="methods">
 <li><code>.to_json()</code></li>
+<li><code>.to_public_json()</code> — Like to_json(), minus each action's secrets: for API responses.</li>
 <li><code>.get_name()</code></li>
 <li><code>.is_permitted(action, user_id, check_vals)</code></li>
 <li><code>.is_valid_user(action, user_id)</code> — Must pass user_id to the action twice!</li>

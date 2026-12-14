@@ -65,11 +65,11 @@ def is_key_expired(user_id, key):
 
 def is_valid_key(user_id: str, auth_key: str):
     """
-    Returns whether key is valid.
-    Parameters
-    ----------
-    key: str
+    Returns whether `auth_key` is `user_id`'s current, unexpired key.
+    An empty key is never valid: users without a key store an empty one.
     """
+    if not auth_key:
+        return False
     return (get_user_key(user_id) == auth_key and not
             is_key_expired(user_id, auth_key))
 

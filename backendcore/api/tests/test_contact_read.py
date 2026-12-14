@@ -1,7 +1,7 @@
 """
 Tests for the protected GET /UserData/contact/read endpoint.
 """
-from http.client import FORBIDDEN, OK
+from http.client import FORBIDDEN, OK, UNAUTHORIZED
 from unittest.mock import patch
 
 import backendcore.api.endpoints as ep
@@ -18,14 +18,23 @@ CONTACTS = [{'email': 'visitor@example.com', 'subject': 'Hello',
              'received': '2026-12-14T07:40:30Z'}]
 
 
-def test_no_auth_key_is_forbidden():
+def test_no_auth_key_is_unauthorized():
     resp = TEST_CLIENT.get(URL)
-    assert resp.status_code == FORBIDDEN
+    assert resp.status_code == UNAUTHORIZED
 
 
+@patch('backendcore.users.query.fetch_id_by_auth_key', autospec=True,
+       return_value=None)
+def test_unknown_auth_key_is_unauthorized(mock_fetch_id):
+    resp = TEST_CLIENT.get(URL, headers={AUTH: 'garbage'})
+    assert resp.status_code == UNAUTHORIZED
+
+
+@patch('backendcore.users.query.fetch_id_by_auth_key', autospec=True,
+       return_value='reader@example.com')
 @patch(f'{SEC_MANAGER}.is_permitted', autospec=True,
        side_effect=ValueError('Unknown protocol'))
-def test_missing_protocol_is_forbidden(mock_is_permitted):
+def test_missing_protocol_is_forbidden(mock_is_permitted, mock_fetch_id):
     resp = TEST_CLIENT.get(URL, headers={AUTH: 'some key'})
     assert resp.status_code == FORBIDDEN
 

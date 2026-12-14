@@ -93,6 +93,16 @@ def test_is_valid_key(temp_user):
         assert akey.is_valid_key(email, user[uqry.KEY])
 
 
+def test_empty_key_never_valid():
+    """
+    A user with no key stores an empty one: an empty key must not match it.
+    """
+    with mock.patch.object(akey, 'get_user_key', return_value=''), \
+         mock.patch.object(akey, 'is_key_expired', return_value=False):
+        assert not akey.is_valid_key('anyone@example.com', '')
+        assert not akey.is_valid_key('anyone@example.com', None)
+
+
 def test_is_invalid_key():
     """
     Test that we raise an error if we test that a key is valid and no row
