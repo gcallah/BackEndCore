@@ -1,5 +1,7 @@
 # BackEndCore
 
+[![Tests](https://github.com/gcallah/BackEndCore/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/gcallah/BackEndCore/actions/workflows/main.yml)
+
 Documentation: https://gcallah.github.io/BackEndCore/
 
 ## Building the site
