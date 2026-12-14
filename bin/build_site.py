@@ -111,9 +111,12 @@ overridden from the environment.</li>
 </tbody>
 </table>
 <p>Decorate functions that touch the database with <code>@needs_db</code>,
-which connects on first use. Note: <code>TEST_DB=1</code> (set by
-<code>make tests</code>) does <em>not</em> currently separate test data:
-tests use the same database names as the application.</p>
+which connects on first use. With <code>TEST_DB=1</code> every database
+name gets a <code>test_</code> prefix (MongoDB <code>userDB</code> becomes
+<code>test_userDB</code>; the SQLite file becomes <code>test_sql.db</code>), so
+tests never touch application data. Every pytest run turns it on, via
+<code>backendcore/conftest.py</code>, whether or not it is started by
+<code>make</code>.</p>
 <ul>
 <li><strong>caching.py</strong>: <code>DataCollection</code> is an in-memory
 cache over one collection. It loads lazily, fetches by key or field value,

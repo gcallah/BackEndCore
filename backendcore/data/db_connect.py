@@ -77,12 +77,6 @@ def _deprecated(old: str, new: str):
                   DeprecationWarning, stacklevel=3)
 
 
-def setup_connection(db_nm: str):
-    if os.environ.get("TEST_DB") == "1":
-        db_nm = 'test_' + db_nm
-    return db_nm
-
-
 def get_db(db_type):
     """
     Sets up connection to appropriate DB.

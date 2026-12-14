@@ -32,6 +32,17 @@ DB_TABLE = {
     SQLITE: SQLITE_STR,
 }
 
+
+def connect_str(variant: str) -> str:
+    """
+    The engine URL for `variant`. Under TEST_DB the SQLite file gets the
+    test_ prefix (test_sql.db), like MongoDB database names.
+    """
+    if variant == SQLITE:
+        return SQLITE_BASE + db_loc + "/" + cmn.db_name(db_nm)
+    return DB_TABLE[variant]
+
+
 engine = None
 
 NO_SORT = 0
@@ -131,14 +142,14 @@ class SqlDB():
         self.mdata.reflect(engine)
 
     def _connectDB(self):
-        connect_str = DB_TABLE[self.variant]
+        url = connect_str(self.variant)
         logger.info('Connecting to SQL database (%s).', self.variant)
         if self.variant == SQLITE:
             # SQLite creates the file but not its directory.
             os.makedirs(db_loc, exist_ok=True)
         # We add columns to tables on the fly, which would leave stale
         # SQL in the compiled-statement cache, so don't cache.
-        return sqla.create_engine(connect_str, echo=False,
+        return sqla.create_engine(url, echo=False,
                                   query_cache_size=0)
 
     def _get_metadata(self):

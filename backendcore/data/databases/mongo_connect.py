@@ -51,7 +51,7 @@ TIME_SERIES_DB = 'time_seriesDB'
 USER_DB = 'userDB'
 
 
-TEST_PREFIX = 'test_'
+TEST_PREFIX = cmn.TEST_PREFIX
 
 DOC_LIMIT = 100000
 
@@ -115,6 +115,14 @@ def to_json(doc):
     return json.loads(bsutil.dumps(doc))
 
 
+def _db(db_nm):
+    """
+    The database called `db_nm`: under TEST_DB, its test_ copy.
+    Every database access goes through here.
+    """
+    return client[cmn.db_name(db_nm)]
+
+
 def get_collect(db_nm, clct_nm):
     """
     Mostly just some syntactic sugar, but also we
@@ -124,7 +132,7 @@ def get_collect(db_nm, clct_nm):
         raise ValueError(f'Bad db name: {db_nm}')
     if not isinstance(clct_nm, str) or not len(clct_nm):
         raise ValueError(f'Bad collection name: {clct_nm}')
-    return client[db_nm][clct_nm]
+    return _db(db_nm)[clct_nm]
 
 
 def _id_handler(rec, no_id):
@@ -207,7 +215,7 @@ class MongoDB():
         Fetch one record that meets filters.
         """
         filters = {} if filters is None else filters
-        rec = client[db_nm][clct_nm].find_one(filters)
+        rec = _db(db_nm)[clct_nm].find_one(filters)
         rec = to_json(rec)
         rec = _id_handler(rec, no_id)
         return rec
@@ -236,7 +244,7 @@ class MongoDB():
         We convert the passed in string to an ID for our user.
         """
         filter = self.create_id_filter(_id)
-        ret = client[db_nm][clct_nm].find_one(filter)
+        ret = _db(db_nm)[clct_nm].find_one(filter)
         rec = to_json(ret)
         rec = _id_handler(rec, no_id)
         return rec
@@ -246,7 +254,7 @@ class MongoDB():
         Delete one record that meets filters.
         """
         filters = {} if filters is None else filters
-        mongo_del_obj = client[db_nm][clct_nm].delete_one(filters)
+        mongo_del_obj = _db(db_nm)[clct_nm].delete_one(filters)
         return create_del_ret(mongo_del_obj)
 
     def delete_many(self, db_nm, clct_nm, filters=None):
@@ -254,7 +262,7 @@ class MongoDB():
         Delete many records that meet filters.
         """
         filters = {} if filters is None else filters
-        mongo_del_obj = client[db_nm][clct_nm].delete_many(filters)
+        mongo_del_obj = _db(db_nm)[clct_nm].delete_many(filters)
         return create_del_ret(mongo_del_obj)
 
     def delete_by_id(self, db_nm, clct_nm, _id: str):
@@ -263,7 +271,7 @@ class MongoDB():
         We convert the passed in string to an ID for our user.
         """
         filter = self.create_id_filter(_id)
-        mongo_del_obj = client[db_nm][clct_nm].delete_one(filter)
+        mongo_del_obj = _db(db_nm)[clct_nm].delete_one(filter)
         return create_del_ret(mongo_del_obj)
 
     def read(
@@ -284,7 +292,7 @@ class MongoDB():
         all_docs = []
         scond = _asmbl_sort_cond(sort=sort, sort_fld=sort_fld)
         doc_limit = limit if limit else DOC_LIMIT
-        for doc in client[db_nm][clct_nm].find(
+        for doc in _db(db_nm)[clct_nm].find(
             filters,
             sort=scond
         ).limit(doc_limit):
@@ -300,8 +308,8 @@ class MongoDB():
         """
         filters = {} if filters is None else filters
         sort_cond = _asmbl_sort_cond(sort=sort, sort_fld=sort_fld)
-        return client[db_nm][clct_nm].find(filters, sort=sort_cond,
-                                           projection=proj).limit(limit)
+        return _db(db_nm)[clct_nm].find(filters, sort=sort_cond,
+                                        projection=proj).limit(limit)
 
     def select(self, db_nm, clct_nm, filters=None, sort=NO_SORT,
                sort_fld='_id', proj=NO_PROJ, limit=DOC_LIMIT, no_id=False,
@@ -328,7 +336,7 @@ class MongoDB():
         Counts the documents in a collection, with an optional filter applied.
         """
         filters = {} if filters is None else filters
-        return client[db_nm][clct_nm].count_documents(filters)
+        return _db(db_nm)[clct_nm].count_documents(filters)
 
     def rename(self, db_nm: str, clct_nm: str, nm_map: dict):
         """
@@ -348,7 +356,7 @@ class MongoDB():
                 "old_nm2": "new_nm2",
             }
         """
-        collect = client[db_nm][clct_nm]
+        collect = _db(db_nm)[clct_nm]
         return collect.update_many({},
                                    {'$rename': nm_map})
 
@@ -359,7 +367,7 @@ class MongoDB():
         """
         if with_date:
             logger.warning('MongoDB.create ignores with_date.')
-        ret = client[db_nm][clct_nm].insert_one(doc)
+        ret = _db(db_nm)[clct_nm].insert_one(doc)
         return str(ret.inserted_id)
 
     def add_fld_to_all(self, db_nm, clct_nm, new_fld, value):
@@ -445,4 +453,4 @@ class MongoDB():
         return create_update_ret(mongo_update_obj)
 
     def aggregate(self, db_nm, clct_nm, pipeline):
-        return client[db_nm][clct_nm].aggregate(pipeline, allowDiskUse=True)
+        return _db(db_nm)[clct_nm].aggregate(pipeline, allowDiskUse=True)

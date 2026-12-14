@@ -18,6 +18,9 @@ import backendcore.security.password as pw
 import backendcore.users.query as usr
 
 import backendcore.api.endpoints as ep
+from backendcore.common.clients import get_client_db
+import backendcore.data.db_connect as dbc
+from backendcore.emailer.contact import CONTACT_COLLECT, fetch_contacts
 
 
 TEST_CLIENT = ep.app.test_client()
@@ -211,15 +214,24 @@ def test_invalid_key(a_user_email):
 
 
 def test_contact():
+    """
+    The request is stored (then removed: tests leave no records behind).
+    """
+    subject = f'api contact test {random.randint(0, BIG_INT)}'
     TEST_FORM = {
         ep.EMAIL: 'fake email',
-        ep.SUBJECT: 'fake subject',
+        ep.SUBJECT: subject,
         ep.PROJECT: 'fake project',
         ep.MESSAGE: 'fake message',
     }
-    resp = TEST_CLIENT.post(ep.CONTACT_W_NS,
-                            json=TEST_FORM)
-    assert resp.status_code == OK
+    try:
+        resp = TEST_CLIENT.post(ep.CONTACT_W_NS,
+                                json=TEST_FORM)
+        assert resp.status_code == OK
+        assert [c for c in fetch_contacts() if c[ep.SUBJECT] == subject]
+    finally:
+        dbc.delete_many(get_client_db(), CONTACT_COLLECT,
+                        filters={ep.SUBJECT: subject})
 
 
 def test_contact_no_email():

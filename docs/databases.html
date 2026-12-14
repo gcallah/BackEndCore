@@ -56,7 +56,14 @@ storage is what lets <code>append_to_list</code> and
 <h2 id="reference">Module reference</h2>
 <section class="module" id="common">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/databases/common.py">common.py</a></h3>
+<p class="moddoc">Code shared by the database drivers.</p>
 <dl>
+<dt><span class="kind">def</span> <code>testing_db()</code></dt>
+<dd>Is TEST_DB on? Read at each call, so it can't be cached wrongly.
+</dd>
+<dt><span class="kind">def</span> <code>db_name(db_nm)</code></dt>
+<dd>The real name of database `db_nm`: prefixed with test_ under TEST_DB.
+</dd>
 <dt><span class="kind">class</span> <code>DeleteReturn</code></dt>
 <dd>
 <ul class="methods">
@@ -132,6 +139,9 @@ storage is what lets <code>append_to_list</code> and
 <section class="module" id="sql_connect">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/databases/sql_connect.py">sql_connect.py</a></h3>
 <dl>
+<dt><span class="kind">def</span> <code>connect_str(variant)</code></dt>
+<dd>The engine URL for `variant`. Under TEST_DB the SQLite file gets the test_ prefix (test_sql.db), like MongoDB database names.
+</dd>
 <dt><span class="kind">def</span> <code>create_del_ret(sql_ret)</code></dt>
 <dd>
 </dd>

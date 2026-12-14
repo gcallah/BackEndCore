@@ -43,9 +43,12 @@
 </tbody>
 </table>
 <p>Decorate functions that touch the database with <code>@needs_db</code>,
-which connects on first use. Note: <code>TEST_DB=1</code> (set by
-<code>make tests</code>) does <em>not</em> currently separate test data:
-tests use the same database names as the application.</p>
+which connects on first use. With <code>TEST_DB=1</code> every database
+name gets a <code>test_</code> prefix (MongoDB <code>userDB</code> becomes
+<code>test_userDB</code>; the SQLite file becomes <code>test_sql.db</code>), so
+tests never touch application data. Every pytest run turns it on, via
+<code>backendcore/conftest.py</code>, whether or not it is started by
+<code>make</code>.</p>
 <ul>
 <li><strong>caching.py</strong>: <code>DataCollection</code> is an in-memory
 cache over one collection. It loads lazily, fetches by key or field value,
@@ -70,7 +73,7 @@ calling nested <code>to_json()</code> methods and lifting
 </ul>
 <p>See also <a href="databases.html">data/databases</a> for the drivers.</p>
 
-<p class="tests">Tests: 141 test functions in 8 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 147 test functions in 9 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="caching">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/caching.py">caching.py</a></h3>
@@ -119,9 +122,6 @@ calling nested <code>to_json()</code> methods and lifting
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/db_connect.py">db_connect.py</a></h3>
 <p class="moddoc">This is the interface to our database, whatever our database may be.</p>
 <dl>
-<dt><span class="kind">def</span> <code>setup_connection(db_nm)</code></dt>
-<dd>
-</dd>
 <dt><span class="kind">def</span> <code>get_db(db_type)</code></dt>
 <dd>Sets up connection to appropriate DB.
 </dd>
