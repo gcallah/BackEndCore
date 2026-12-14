@@ -11,6 +11,7 @@ from backendcore.api.constants import (
     DELETE,
     FIELDS,
     FORM,
+    MESSAGE,
     READ,
     UPDATE,
 )
@@ -77,6 +78,7 @@ def test_update_not_permitted(mock_is_permitted):
 def test_update_permitted(mock_is_permitted, mock_update):
     resp = TEST_CLIENT.put(UPDATE_URL, json={**NEW_TEXT, EDITOR: 'a@b.com'})
     assert resp.status_code == OK
+    assert resp.json[MESSAGE] == txt.TEXT_UPDATED
     mock_update.assert_called_once()
 
 
@@ -85,4 +87,5 @@ def test_update_permitted(mock_is_permitted, mock_update):
 def test_delete_permitted(mock_is_permitted, mock_delete):
     resp = TEST_CLIENT.delete(DELETE_URL, json={EDITOR: 'a@b.com'})
     assert resp.status_code == OK
+    assert resp.json[MESSAGE] == txt.TEXT_DELETED
     mock_delete.assert_called_once_with(TEST_TITLE)

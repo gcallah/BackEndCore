@@ -74,6 +74,8 @@ def _check_permitted(request, action):
 
 
 TEXT_FIELDS = 'Text fields'
+TEXT_UPDATED = 'Text updated.'
+TEXT_DELETED = 'Text deleted.'
 
 
 @api.route(f'/{FIELDS}')
@@ -131,7 +133,7 @@ UPDATE_TEXT_FLDS = api.model('UpdateText', {
 @api.expect(parser)
 class TextUpdate(Resource):
     @api.response(HTTPStatus.OK, 'Success')
-    @api.response(HTTPStatus.NOT_FOUND, 'Person not found')
+    @api.response(HTTPStatus.NOT_FOUND, 'Text not found')
     @api.response(HTTPStatus.NOT_ACCEPTABLE, 'Not acceptable')
     @api.expect(UPDATE_TEXT_FLDS)
     def put(self, title):
@@ -143,14 +145,14 @@ class TextUpdate(Resource):
             tqry.update(title, text, editor, upsert=True)
         except ValueError as e:
             raise wz.NotFound(f'{str(e)}')
-        return {MESSAGE: 'Text updated.'}
+        return {MESSAGE: TEXT_UPDATED}
 
 
 @api.route(f'/{DELETE}/<title>')
 @api.expect(parser)
 class TextDelete(Resource):
     @api.response(HTTPStatus.OK, 'Success')
-    @api.response(HTTPStatus.NOT_FOUND, 'Person not found')
+    @api.response(HTTPStatus.NOT_FOUND, 'Text not found')
     @api.response(HTTPStatus.NOT_ACCEPTABLE, 'Not acceptable')
     @api.expect(api.model('Placeholder', {}))
     def delete(self, title):
@@ -159,4 +161,4 @@ class TextDelete(Resource):
             tqry.delete(title)
         except ValueError as e:
             raise wz.NotFound(f'{str(e)}')
-        return {MESSAGE: 'Text updated.'}
+        return {MESSAGE: TEXT_DELETED}
