@@ -1,0 +1,135 @@
+/* BackEndCore docs theme. All colours, fonts and widths live in :root. */
+:root {
+  --bg: #f7f8f6;
+  --panel: #ffffff;
+  --ink: #1d2421;
+  --muted: #5b6862;
+  --accent: #1f6f5c;
+  --accent-soft: #e3efe9;
+  --rule: #d9dfdb;
+  --code-bg: #eef1ef;
+  --header-bg: #16322b;
+  --header-ink: #e8f2ee;
+  --font-body: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+  --nav-width: 13rem;
+  --main-width: 52rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121715;
+    --panel: #19201d;
+    --ink: #e3e9e6;
+    --muted: #9aa8a1;
+    --accent: #6cc4a8;
+    --accent-soft: #1f2f29;
+    --rule: #2c3833;
+    --code-bg: #212a26;
+    --header-bg: #0c1311;
+    --header-ink: #e3e9e6;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--font-body);
+}
+a { color: var(--accent); }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  background: var(--header-bg);
+  font-family: var(--font-ui);
+}
+header a { color: var(--header-ink); text-decoration: none; }
+header .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.02em; }
+header .repo { font-size: 0.9rem; opacity: 0.85; }
+.layout {
+  display: flex;
+  gap: 2rem;
+  max-width: calc(var(--nav-width) + var(--main-width) + 4rem);
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+nav {
+  flex: 0 0 var(--nav-width);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+}
+nav a {
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+nav a:hover { color: var(--ink); background: var(--accent-soft); }
+nav a.current { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+main { flex: 1; min-width: 0; max-width: var(--main-width); }
+h1, h2, h3 { font-family: var(--font-ui); line-height: 1.25; }
+h1 { font-size: 1.9rem; margin: 0.2rem 0 0.3rem; }
+h2 { font-size: 1.3rem; margin-top: 2.2rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+.lede { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
+.path { font-family: var(--font-ui); font-size: 0.9rem; }
+.note, .tests { color: var(--muted); font-size: 0.95rem; }
+code, pre { font-family: var(--font-mono); font-size: 0.85em; }
+code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.9rem 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+pre code { background: none; padding: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  background: var(--panel);
+}
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+section.module {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.2rem 1.1rem 0.8rem;
+  margin: 1rem 0;
+}
+section.module h3 { margin-top: 0.8rem; font-family: var(--font-mono); }
+.moddoc { color: var(--muted); margin-top: 0; }
+.empty { color: var(--muted); font-style: italic; }
+dl { margin: 0.5rem 0 0; }
+dt { margin-top: 0.7rem; }
+dd { margin: 0.15rem 0 0 1.2rem; color: var(--muted); font-size: 0.95rem; }
+.kind { font-family: var(--font-ui); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.methods { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+.methods li { margin: 0.1rem 0; }
+.diagram { font-size: 0.82em; }
+footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding: 1rem 1.5rem 2rem;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .layout { flex-direction: column; }
+  nav { position: static; flex-direction: row; flex-wrap: wrap; }
+}

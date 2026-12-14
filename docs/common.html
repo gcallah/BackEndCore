@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>common — shared utilities · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html" class="current">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>common — shared utilities</h1>
+<p class="lede">Constants, client configuration, hashing, validation and date/time formatting.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/common"><code>backendcore/common/</code></a></p>
+<h2>Overview</h2>
+
+<p>Small, dependency-light helpers that the rest of the package imports.</p>
+<ul>
+<li><strong>clients.py</strong>: BackEndCore serves several client
+applications. The <code>CLIENT_CODE</code> environment variable picks one
+(<code>CAT</code>, <code>DMM</code> (the default), <code>FIN</code>,
+<code>MFC</code> or <code>TUG</code>). The client code sets which database holds
+users and security protocols, and where contact-form email goes.</li>
+<li><strong>time_fmts.py</strong>: the largest module here. It covers date
+validation, period arithmetic (beginning of period, conversion factors between
+frequencies, quarters), weekday maths, and ISO 8601 / RFC 3339 conversion,
+including JavaScript's <code>Z</code> suffix.</li>
+<li><strong>valid.py</strong>: generic validation for URLs, emails and
+numbers.</li>
+<li><strong>hashing.py</strong>: salted string hashing, used for passwords and
+tokens.</li>
+<li><strong>constants.py</strong>, <strong>names.py</strong>,
+<strong>urls.py</strong>: shared names. <code>OUR_NAME</code>,
+<code>FRONTEND_BASE_URL</code> and <code>TEST_FRONTEND_URL</code> can be
+overridden from the environment.</li>
+</ul>
+
+<p class="tests">Tests: 81 test functions in 4 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/common/tests"><code>backendcore/common/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="clients">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/clients.py">clients.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>get_client_code()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_client()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_client_db()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_sales_email()</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="constants">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/constants.py">constants.py</a></h3>
+<p class="empty">Constants only.</p>
+</section>
+<section class="module" id="hashing">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/hashing.py">hashing.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>hash_str_and_salt(str_to_hash, salt)</code></dt>
+<dd>Hashes a string along with some salt.
+</dd>
+</dl>
+</section>
+<section class="module" id="names">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/names.py">names.py</a></h3>
+<p class="moddoc">A module to store some common names.</p>
+<p class="empty">Constants only.</p>
+</section>
+<section class="module" id="time_fmts">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/time_fmts.py">time_fmts.py</a></h3>
+<p class="moddoc">Copyright 2021 API MixMaster LLC. All rights reserved. Date and time formatting.</p>
+<dl>
+<dt><span class="kind">def</span> <code>period_days(unit, freq)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_date(date_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_date_fmt(fmt)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_date_fmt_map()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>date(year, month, day)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>today()</code></dt>
+<dd>Returns "local" date
+</dd>
+<dt><span class="kind">def</span> <code>now()</code></dt>
+<dd>Returns current UTC time. Drop timezone for now until we uniformly use tz aware dates.
+</dd>
+<dt><span class="kind">def</span> <code>old_now()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>two_dig_yr_to_4(yr2)</code></dt>
+<dd>Decide what 4 digit year should correspond to a 2-digit year. xx &lt;= current + N do '20xx' xx &gt; current + N do '19xx' We judge it slighlty more likely we get 2022 data in 2021 than 1922 data... can adjust N as we find misguesses. This code only has a 79-year lifespan!
+</dd>
+<dt><span class="kind">def</span> <code>period_conv_factor(old_unit, old_freq, new_unit, new_freq)</code></dt>
+<dd>Factor used to proportionally convert values from one time period to another.
+</dd>
+<dt><span class="kind">def</span> <code>portion_through_period(unit, curr_date)</code></dt>
+<dd>Returns the portion curr_date is through the time period. For example, if curr_date is halfway through the year, return 0.5. We will default to today if there is no curr_date.
+</dd>
+<dt><span class="kind">def</span> <code>freq_diff(unit1, freq1, unit2, freq2)</code></dt>
+<dd>Returns ------- int positive if period 1 is longer than period 2 negative if period 1 is shorter than period 2 0 if they are of equal
+</dd>
+<dt><span class="kind">def</span> <code>fmt_dt(d, fmt)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_date_fmt(stype)</code></dt>
+<dd>Post-condition: return will be a valid Python format string, or None if date_code is not valid.
+</dd>
+<dt><span class="kind">def</span> <code>get_today()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>month2qtr(month)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>qtr2beg_month(qtr)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>month2qtr_beg_month(month)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>beg_period(unit, freq, curr_date)</code></dt>
+<dd>Return the date beginning the period that "date" belongs to.
+</dd>
+<dt><span class="kind">def</span> <code>day_of_week_origin(weekday, ref_date)</code></dt>
+<dd>Find the next date after the reference date that falls on the specified weekday.
+</dd>
+<dt><span class="kind">def</span> <code>is_weekly(unit, freq)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>weekday_diff(date1, date2)</code></dt>
+<dd>Returns the number of days of the week between two dates.
+</dd>
+<dt><span class="kind">def</span> <code>weekday(date_str)</code></dt>
+<dd>Returns an integer, where Monday = 0 and Sunday = 6.
+</dd>
+<dt><span class="kind">def</span> <code>np_dt_to_str(dt)</code></dt>
+<dd>Casts a numpy datetime to a ISO formated date string: YYYY-MM-DD.
+</dd>
+<dt><span class="kind">def</span> <code>is_our_date_fmt(date_str)</code></dt>
+<dd>Tests that the given string matches our default date format.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_num_str_year(year_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_year(int_year)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>month_name_to_num_str(month_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>pad_num_str_month(month_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_month(month_num)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_num_str_month(month_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>int_month_to_num_str(month_num)</code></dt>
+<dd>Converts an int month number to a numeric string
+</dd>
+<dt><span class="kind">def</span> <code>pad_num_str_day(day_num)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_day(day_num)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_num_str_day(day_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>aware_time_to_naive_time(t)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>tz_convert(t, tz)</code></dt>
+<dd>Convert a timestamp to the target timezone. If the timestamp is naive, the timezone is set to the target timezone.
+</dd>
+<dt><span class="kind">def</span> <code>iso_time_from_js_time(js_time)</code></dt>
+<dd>Javascript uses a 'Z' where ISO uses '+00:00'.
+</dd>
+<dt><span class="kind">def</span> <code>datetime_to_iso(t)</code></dt>
+<dd>Converts datetime to ISO 8601 str
+</dd>
+<dt><span class="kind">def</span> <code>get_current_rfc_datetime_str()</code></dt>
+<dd>Returns the current datetime in an ISO 8601/RFC 3339 compliant string.
+</dd>
+<dt><span class="kind">def</span> <code>is_iso_datetime_str(dt_str)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_rfc_datetime_str(dt_str)</code></dt>
+<dd>Checks if the string passed in is ISO 8601/RFC 3339 compliant.
+</dd>
+<dt><span class="kind">def</span> <code>iso_datetime_str_to_date_str(dt_str)</code></dt>
+<dd>Takes a datetime string and tries to turn it into just a date.
+</dd>
+<dt><span class="kind">def</span> <code>days_between_date_strings(first_date_str, second_date_str)</code></dt>
+<dd>Takes two date strings, and returns the number of days between them. We do not need to take timezones into account as we are assuming they both utilize the same time zone, and the number of days would be the same regardless of timezone.
+</dd>
+</dl>
+</section>
+<section class="module" id="urls">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/urls.py">urls.py</a></h3>
+<p class="empty">Constants only.</p>
+</section>
+<section class="module" id="valid">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/common/valid.py">valid.py</a></h3>
+<p class="moddoc">Place to see if (generic) inputs are valid. Things like emails and urls. NOT things like API records that are DMM specific.</p>
+<dl>
+<dt><span class="kind">def</span> <code>is_valid_url(url)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_email(email)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_number(n)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

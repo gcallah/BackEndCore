@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>templates — template data entity · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html" class="current">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>templates — template data entity</h1>
+<p class="lede">A cached data entity for templates, with field definitions and a query form.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/templates"><code>backendcore/templates/</code></a></p>
+<h2>Overview</h2>
+
+<p>This is a complete small data entity, and it doubles as the pattern for
+adding new ones. Each entity has three modules:</p>
+<ul>
+<li><strong>fields.py</strong>: field descriptions (names, display
+names, types).</li>
+<li><strong>form.py</strong>: a query form built from those fields, also used
+to describe the API in Swagger.</li>
+<li><strong>query.py</strong>: CRUD functions on a
+<code>DataCollection</code> cache, guarded by
+<code>@needs_template_cache</code>.</li>
+</ul>
+<p><a href="text.html">text</a> follows the same pattern.</p>
+
+<p class="tests">Tests: 18 test functions in 3 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/templates/tests"><code>backendcore/templates/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="fields">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/fields.py">fields.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>get_flds()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_disp_name(fld_nm)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="form">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/form.py">form.py</a></h3>
+<p class="moddoc">This module provides a sample query form.</p>
+<dl>
+<dt><span class="kind">def</span> <code>get_form()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_form_descr()</code></dt>
+<dd>For Swagger!
+</dd>
+<dt><span class="kind">def</span> <code>get_fld_names()</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="query">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/templates/query.py">query.py</a></h3>
+<p class="moddoc">This is our interface to some template data.</p>
+<dl>
+<dt><span class="kind">def</span> <code>needs_template_cache(fn)</code></dt>
+<dd>Should be used to decorate any function that uses datacollection methods.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid(code)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_list()</code></dt>
+<dd>Fetch all templates: returns a list
+</dd>
+<dt><span class="kind">def</span> <code>fetch_dict()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_choices()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_codes()</code></dt>
+<dd>Fetch all template codes
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_key(term)</code></dt>
+<dd>Get a single entry by term.
+</dd>
+<dt><span class="kind">def</span> <code>add(template_dict)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete(reg_code)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update(code, update_dict)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

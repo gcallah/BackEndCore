@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>api — the Flask REST API · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html" class="current">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>api — the Flask REST API</h1>
+<p class="lede">Flask-RESTX namespaces exposing users, security and text over HTTP.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api"><code>backendcore/api/</code></a></p>
+<h2>Overview</h2>
+
+<p>This package builds the HTTP layer with
+<a href="https://flask-restx.readthedocs.io/">Flask-RESTX</a>. Each module
+defines a <code>Namespace</code> of resources. <code>api/__init__.py</code>
+gathers the namespaces into one <code>Api</code> object, which
+<code>endpoints.py</code> attaches to a Flask <code>app</code>. That app is the
+dev/test server that <code>local.sh</code> and the Paradev <em>Run</em> button
+start.</p>
+
+<h3>Routes served by the test server</h3>
+<table>
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GET, POST</td><td><code>/hello</code></td><td>Health check: returns <code>{"message": "Hello, World!"}</code>.</td></tr>
+<tr><td>GET</td><td><code>/Endpoints/read</code></td><td>Lists every route and its documentation.</td></tr>
+<tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
+<tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key.</td></tr>
+<tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
+<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link.</td></tr>
+<tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token.</td></tr>
+<tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
+<tr><td>GET, DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists, or deletes one (auth key required).</td></tr>
+<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Records a contact request and emails it to the client's sales address.</td></tr>
+<tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
+<tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON.</td></tr>
+<tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
+<tr><td>GET</td><td><code>/swagger.json</code>, <code>/</code></td><td>OpenAPI spec and Swagger UI.</td></tr>
+</tbody>
+</table>
+<p class="note"><code>api/text.py</code> defines a <code>text</code> namespace
+(fields, form, read, update, delete). The test server doesn't register it; an
+application that wants it adds it with <code>api.add_namespace</code>.
+<code>api/common.py</code> holds request helpers (argument parsing and reading
+the auth key from headers) that every namespace shares.</p>
+
+<h3>Running it</h3>
+<pre>./local.sh          # remote MongoDB, port 8000
+./all_local.sh      # local MongoDB
+DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
+
+<p class="tests">Tests: 28 test functions in 3 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="__init__">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>
+<p class="moddoc">Aggregate all of the api namespaces.</p>
+<dl>
+<dt><span class="kind">def</span> <code>get_api_obj()</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="common">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/common.py">common.py</a></h3>
+<p class="moddoc">Common functions for API handling.</p>
+<dl>
+<dt><span class="kind">def</span> <code>make_md_link(text, url)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>list_from_sep_args(args, sep)</code></dt>
+<dd>Return a list from some (comma?) separated args.
+</dd>
+<dt><span class="kind">def</span> <code>get_args_from_req(request)</code></dt>
+<dd>Gets the relevant args from the request. If the request method is GET, we get the args from the url parameters. If the request method is in GET_FROM_JSON, we get the args from the request body.
+</dd>
+<dt><span class="kind">def</span> <code>get_args_from_str(param_str)</code></dt>
+<dd>Split up an HTML-style param string into a dict.
+</dd>
+<dt><span class="kind">def</span> <code>get_auth_key_from_request(request)</code></dt>
+<dd>Gets the auth key from the request's header.
+</dd>
+<dt><span class="kind">def</span> <code>get_auth_key_and_user(request)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>signup_requires_phone()</code></dt>
+<dd>Checks if the current server requires a phone number for signup
+</dd>
+<dt><span class="kind">def</span> <code>get_req_headers(request)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="constants">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/constants.py">constants.py</a></h3>
+<p class="empty">Constants only.</p>
+</section>
+<section class="module" id="endpoints">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/endpoints.py">endpoints.py</a></h3>
+<p class="moddoc">This module naturally will import from lots of places, but I do hope we can cut back some of these imports!</p>
+<dl>
+<dt><span class="kind">class</span> <code>Hello</code></dt>
+<dd>A simple endpoint to ping and see if the server is running.
+<ul class="methods">
+<li><code>.get()</code> — Responds with {MESSAGE: "Hello, World!"}</li>
+<li><code>.post()</code> — Just testing having post and get in the same class.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>EndpointsRead</code></dt>
+<dd>A mapping of names to endpoints for the front end.
+<ul class="methods">
+<li><code>.get()</code> — Returns a map of meaningful names for endpoints to URLs.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>Endpoints</code></dt>
+<dd>This endpoint lists all of our endpoints. For this endpoint only, it is OK to have lots of code in here, since this endpoint deals with endpoints.
+<ul class="methods">
+<li><code>.get()</code> — List our endpoints and their documentation.</li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="sec_manager">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/sec_manager.py">sec_manager.py</a></h3>
+<p class="moddoc">Endpoints dealing with security.</p>
+<dl>
+<dt><span class="kind">class</span> <code>RetrieveProtocol</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.get(protocol)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>IsPermitted</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.get(protocol, action, user)</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="text">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/text.py">text.py</a></h3>
+<p class="moddoc">Endpoints for text management.</p>
+<dl>
+<dt><span class="kind">class</span> <code>TextFields</code></dt>
+<dd>Get dictionary of all text fields.
+<ul class="methods">
+<li><code>.get()</code> — Get the text fields.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>TextForm</code></dt>
+<dd>Get the form for querying text data.
+<ul class="methods">
+<li><code>.get()</code> — Get the form for querying text data.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>TextRead</code></dt>
+<dd>This endpoint serves text data as a dict.
+<ul class="methods">
+<li><code>.get()</code> — Returns text data.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>TextUpdate</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.put(title)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>TextDelete</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.delete(title)</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="user_data">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/user_data.py">user_data.py</a></h3>
+<p class="moddoc">User data endpoints.</p>
+<dl>
+<dt><span class="kind">def</span> <code>signup(email, passwd, fname, lname, org)</code></dt>
+<dd>Little func to share with tests.
+</dd>
+<dt><span class="kind">class</span> <code>SignUp</code></dt>
+<dd>For signing up a user.
+<ul class="methods">
+<li><code>.post()</code> — Create user and return an auth key. The major failure we anticipate is when the user already exists.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>Login</code></dt>
+<dd>For user login.
+<ul class="methods">
+<li><code>.post()</code> — Login and return an auth key.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>ReqPwReset</code></dt>
+<dd>Handles requests for a token to reset a user's password.
+<ul class="methods">
+<li><code>.get(email)</code> — Sends password reset link to user.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>ResetPassword</code></dt>
+<dd>Resets a user's password.
+<ul class="methods">
+<li><code>.patch()</code> — Resets the user's password if they have a valid token.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>IsValidKey</code></dt>
+<dd>Indicates whether the provided auth key is valid.
+<ul class="methods">
+<li><code>.get()</code> — If the headers contain a valid key, responds with 200-OK; 401-unauthorized otherwise.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>User</code></dt>
+<dd>Delete a user if credentials are OK.
+<ul class="methods">
+<li><code>.delete(user_id)</code> — If the headers contain a valid key, responds with 200-OK; 401-unauthorized otherwise.</li>
+<li><code>.get(user_id)</code> — Returns 200 if a user exists, 404 otherwise</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>Contact</code></dt>
+<dd>Sends an email to our contact email
+<ul class="methods">
+<li><code>.post()</code> — Receives a new contact request.</li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>ContactForm</code></dt>
+<dd>Get the form to make a contact request
+<ul class="methods">
+<li><code>.get()</code> — Get the form to make a contact request</li>
+</ul>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

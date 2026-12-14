@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>data/databases — database drivers · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html" class="current">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>data/databases — database drivers</h1>
+<p class="lede">MongoDB and SQLAlchemy/SQLite drivers that share one interface.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/databases"><code>backendcore/data/databases/</code></a></p>
+<h2>Overview</h2>
+
+<p>These are the two drivers that <code>db_connect</code> chooses between. Both
+expose the same methods (<code>read</code>, <code>read_one</code>,
+<code>select</code>, <code>create</code>, <code>update</code>,
+<code>upsert</code>, <code>delete</code>, <code>append_to_list</code>,
+<code>rename</code> and the rest), so callers stay database-agnostic.</p>
+<ul>
+<li><strong>mongo_connect.py</strong>: <code>MongoDB</code> wraps
+<code>pymongo</code>. Credentials and tuning come from the environment
+(<code>MONGO_USER_NM</code>, <code>MONGO_PASSWD</code>,
+<code>MONGO_HOST</code>, <code>MONGO_CONN_TIMEOUT</code> and others).
+Connections retry a bounded number of times.</li>
+<li><strong>sql_connect.py</strong>: <code>SqlDB</code> imitates Mongo's
+document model on SQLAlchemy. It creates tables from the first document it
+sees, adds columns as new fields appear, turns Mongo-style filters into
+<code>WHERE</code> clauses, and stores lists and nested dicts as JSON. That
+storage is what lets <code>append_to_list</code> and
+<code>delete_from_list</code> (Mongo's <code>$push</code> and
+<code>$pull</code>) work.</li>
+<li><strong>common.py</strong>: <code>DeleteReturn</code> and
+<code>UpdateReturn</code>, which give both drivers the same result objects.</li>
+</ul>
+
+<p class="tests">Tests: 80 test functions in 2 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/databases/tests"><code>backendcore/data/databases/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="common">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/databases/common.py">common.py</a></h3>
+<dl>
+<dt><span class="kind">class</span> <code>DeleteReturn</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.del_count()</code></li>
+<li><code>.succeeded()</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>UpdateReturn</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.mod_count()</code></li>
+<li><code>.match_count()</code></li>
+<li><code>.succeeded()</code></li>
+<li><code>.updated()</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="mongo_connect">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/databases/mongo_connect.py">mongo_connect.py</a></h3>
+<p class="moddoc">This is the interface to MongoDB.</p>
+<dl>
+<dt><span class="kind">def</span> <code>create_del_ret(mongo_ret)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>create_update_ret(mongo_ret)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_id(rec_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>to_json(doc)</code></dt>
+<dd>Turn doc to json.
+</dd>
+<dt><span class="kind">def</span> <code>get_collect(db_nm, clct_nm)</code></dt>
+<dd>Mostly just some syntactic sugar, but also we can check the parameters here.
+</dd>
+<dt><span class="kind">class</span> <code>MongoDB</code></dt>
+<dd>Encaspulates a connection to MongoDB.
+<ul class="methods">
+<li><code>.get_db_id_len()</code></li>
+<li><code>.is_valid_id(rec_id)</code></li>
+<li><code>.read_one(db_nm, clct_nm, filters, no_id)</code> — Fetch one record that meets filters.</li>
+<li><code>.time_str_from_rec(date_rec)</code></li>
+<li><code>.create_id_filter(_id)</code></li>
+<li><code>.create_in_filter(fld_nm, values)</code></li>
+<li><code>.create_exists_filter(fld_nm, predicate)</code></li>
+<li><code>.create_or_filter(filt1, filt2)</code></li>
+<li><code>.create_and_filter(filt1, filt2)</code></li>
+<li><code>.fetch_by_id(db_nm, clct_nm, _id, no_id)</code> — Fetch the record identified by _id if it exists. We convert the passed in string to an ID for our user.</li>
+<li><code>.delete(db_nm, clct_nm, filters)</code> — Delete one record that meets filters.</li>
+<li><code>.delete_many(db_nm, clct_nm, filters)</code> — Delete many records that meet filters.</li>
+<li><code>.delete_by_id(db_nm, clct_nm, _id)</code> — Delete one record identified by id. We convert the passed in string to an ID for our user.</li>
+<li><code>.read(db_nm, clct_nm, sort, sort_fld, no_id, limit, filters)</code> — Returns all docs from a collection. `sort` can be DESC, NO_SORT, or ASC.</li>
+<li><code>.select_cursor(db_nm, clct_nm, filters, sort, sort_fld, proj, limit)</code> — A select that directly returns the mongo cursor.</li>
+<li><code>.select(db_nm, clct_nm, filters, sort, sort_fld, proj, limit, no_id, exclude_flds)</code> — Select records from a collection matching filters.</li>
+<li><code>.count_documents(db_nm, clct_nm, filters)</code> — Counts the documents in a collection, with an optional filter applied.</li>
+<li><code>.rename(db_nm, clct_nm, nm_map)</code> — Renames specified fields on all documents in a collection.</li>
+<li><code>.create(db_nm, clct_nm, doc, with_date)</code> — Returns the str() of the inserted ID, or None on failure. `with_date=True` adds the current date to any inserted doc.</li>
+<li><code>.add_fld_to_all(db_nm, clct_nm, new_fld, value)</code></li>
+<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.</li>
+<li><code>.update_fld_for_many(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field in many records. To update more than one field in a doc, use `update_doc`.</li>
+<li><code>.update(db_nm, clct_nm, filters, update_dict, upsert)</code></li>
+<li><code>.upsert(db_nm, clct_nm, filters, update_dict)</code></li>
+<li><code>.search_collection(db_nm, clct_nm, fld_nm, regex, active)</code> — Searches a collection for occurences of regex in fld_nm.</li>
+<li><code>.append_to_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code> — Appends a value to an existing list in a single document, or creates the list with the value if it does not yet exist.</li>
+<li><code>.delete_from_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code> — Deletes a value from an existing list in a single document.</li>
+<li><code>.aggregate(db_nm, clct_nm, pipeline)</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="sql_connect">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/databases/sql_connect.py">sql_connect.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>create_del_ret(sql_ret)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>create_update_ret(sql_ret)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">class</span> <code>SqlDB</code></dt>
+<dd>Encaspulates a connection to a SQL Server.
+<ul class="methods">
+<li><code>.create_table(table_name, columns, key_fld)</code></li>
+<li><code>.get_collect(clct_nm, doc, create_if_none)</code></li>
+<li><code>.get_field(collect, col_nm, create_if_none, sample)</code> — Returns a field if it exists, with option to create it if it doesn't. A created field gets the column type for `sample`'s type.</li>
+<li><code>.create(db_nm, clct_nm, doc, with_date)</code> — Enter a document or set of documents into a table.</li>
+<li><code>.add_ids(doc)</code></li>
+<li><code>.read(db_nm, clct_nm, filters, sort, sort_fld, no_id, limit)</code> — Returns all docs from a collection. `sort` can be DESC, NO_SORT, or ASC.</li>
+<li><code>.read_one(db_nm, clct_nm, filters, no_id)</code></li>
+<li><code>.exclude_flds(flds, res)</code></li>
+<li><code>.select(db_nm, clct_nm, filters, sort, sort_fld, proj, limit, no_id, exclude_flds)</code> — Select records from a collection matching filters.</li>
+<li><code>.fetch_by_id(db_nm, clct_nm, _id, no_id)</code></li>
+<li><code>.update(db_nm, clct_nm, filters, update_dict, upsert)</code></li>
+<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.</li>
+<li><code>.upsert(db_nm, clct_nm, filters, update_dict)</code> — Updates a record if it exists, otherwise creates it. Getting it based on read() feels hacky. SQLA has an on_conflict_do_update() but only in the postgres dialect. -Boaz 1/9/25</li>
+<li><code>.delete(db_nm, clct_nm, filters)</code> — Deletes documents matching the filters.</li>
+<li><code>.delete_by_id(db, clct_nm, id)</code> — Delete one record identified by id. We convert the passed in string to an ID for our user.</li>
+<li><code>.delete_many(db_nm, clct_nm, filters)</code> — Delete many records that meet filters.</li>
+<li><code>.add_fld(db_nm, clct_nm, fld_nm, fld_data)</code> — SQL Alchemy struggles with modifying table structure (as SQL does generally) so I'm using a text alter command. SQLA also offers Alembic for industrial-strength migration but for now this is ok. -Boaz 1/10/25 A None `fld_data` gets a string column.</li>
+<li><code>.add_fld_to_all(db_nm, clct_nm, new_fld, value)</code></li>
+<li><code>.append_to_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code> — Appends a value to a list in a single document, creating the list, or the document, if need be (Mongo's $push with upsert). `list_nm` may be a dotted path into a nested dict.</li>
+<li><code>.delete_from_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code> — Removes every copy of a value from a list in a single document (Mongo's $pull). If there is no such document, nothing happens. `list_nm` may be a dotted path into a nested dict.</li>
+<li><code>.rename(db_nm, clct_nm, nm_map)</code> — Renames specified fields on all documents in a collection.</li>
+<li><code>.time_str_from_rec(date_rec)</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

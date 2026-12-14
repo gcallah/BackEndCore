@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>users — user accounts · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html" class="current">users</a></nav>
+<main>
+
+<h1>users — user accounts</h1>
+<p class="lede">User records, sign-up, login, edit groups and report recipients.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/users"><code>backendcore/users/</code></a></p>
+<h2>Overview</h2>
+
+<ul>
+<li><strong>query.py</strong>: the user store (collection <code>users</code>
+in the client's database). It handles create, delete and exists checks, login
+history, auth-key and password-reset fields, report recipients and
+payment-provider IDs. At present a user's ID is their email address.</li>
+<li><strong>signup.py</strong>: validates and creates a user with a salted,
+hashed password.</li>
+<li><strong>login.py</strong>: checks credentials and returns an auth
+key.</li>
+<li><strong>edit_groups.py</strong>: named groups of users allowed to edit
+shared resources.</li>
+</ul>
+
+<p class="tests">Tests: 36 test functions in 4 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/users/tests"><code>backendcore/users/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="edit_groups">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/users/edit_groups.py">edit_groups.py</a></h3>
+<p class="moddoc">Code relating to edit groups.</p>
+<dl>
+<dt><span class="kind">def</span> <code>fetch_edit_groups()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_edit_group(name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_edit_group_users(name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_user_in_group(user, name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_users_edit_group(user)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add_edit_grp(edit_grp_dict)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>del_edit_grp(edit_grp_nm)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="login">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/users/login.py">login.py</a></h3>
+<p class="moddoc">Contains login methods.</p>
+<dl>
+<dt><span class="kind">def</span> <code>login(email, password)</code></dt>
+<dd>Returns an auth_key.
+</dd>
+</dl>
+</section>
+<section class="module" id="query">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/users/query.py">query.py</a></h3>
+<p class="moddoc">This is our interface to our user data. AT PRESENT, the user's id is their email. We should not assume that is true forever! Thus, we should cut over from calling the ID field `email` to calling it `user_id`.</p>
+<dl>
+<dt><span class="kind">def</span> <code>needs_db_name(fn)</code></dt>
+<dd>Should be used to decorate any function that directly uses the db name. Functions that call functions that use the db name don't need this decorator.
+</dd>
+<dt><span class="kind">def</span> <code>list_users()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_key(user_id)</code></dt>
+<dd>User IDs must be unique in our db, so we can fetch a unique record based on just user_id.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_user(user_id)</code></dt>
+<dd>Deprecated; use fetch_by_key.
+</dd>
+<dt><span class="kind">def</span> <code>create_user(email, firstname, lastname, passwd, salt, org, auth_key)</code></dt>
+<dd>Creates a new user. If the user email exists, raise ValueError. Otherwise, return the new user's id. We hash the password here.
+</dd>
+<dt><span class="kind">def</span> <code>delete(user_id)</code></dt>
+<dd>Deletes a user. If the user user_id doesn't exist, raise ValueError. Otherwise, return SUCCESS
+</dd>
+<dt><span class="kind">def</span> <code>del_user(user_id)</code></dt>
+<dd>Deprecated: use `delete()`
+</dd>
+<dt><span class="kind">def</span> <code>exists(user_id)</code></dt>
+<dd>Is this id already in the user DB? Returns True is so, else False.
+</dd>
+<dt><span class="kind">def</span> <code>user_exists(user_id)</code></dt>
+<dd>Deprecated: use `exists` instead.
+</dd>
+<dt><span class="kind">def</span> <code>get_users_edit_grp(user_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add_login(user_id, date)</code></dt>
+<dd>Records a new login. Potentially passing a date is useful for testing.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_logins(user_id)</code></dt>
+<dd>Fetches all logins for a user as a list.
+</dd>
+<dt><span class="kind">def</span> <code>get_last_login(user_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add_rpt_recip(user_id, rec_email)</code></dt>
+<dd>Adds a report recipient to a user doc. Return the new list of recipients, or None if the user doesn't exist. Of course the `else` clause isn't needed... but it makes the code clearer.
+</dd>
+<dt><span class="kind">def</span> <code>replace_rpt_recips(user_id, recips)</code></dt>
+<dd>Adds a report recipient to a user doc. Return the new list of recipients, or None if the user doesn't exist. Of course the `else` clause isn't needed... but it makes the code clearer.
+</dd>
+<dt><span class="kind">def</span> <code>get_rpt_recips(user_id)</code></dt>
+<dd>Lists report recipients for a user.
+</dd>
+<dt><span class="kind">def</span> <code>update_pw_reset_token(user_id, salt, hashed_token)</code></dt>
+<dd>Updates password resets for a user_id.
+</dd>
+<dt><span class="kind">def</span> <code>update_pw(user_id, salt, hashed_pw)</code></dt>
+<dd>Updates a user's password (given an user_id) and then blanks out the reset salt/token/issue_time, so that if they need to reset again, they must get a new token.
+</dd>
+<dt><span class="kind">def</span> <code>get_auth_key(user_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_auth_key(key)</code></dt>
+<dd>Fetch a user by their authorization key.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_id_by_auth_key(key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update_auth_key(user_id, auth_key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update_pay_prov_sid(user_id, session_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>clear_pay_prov_sid(sid)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update_pay_prov_user_id(sid, pay_prov_user_id)</code></dt>
+<dd>Identifies a user by his session id and sets his payment provider id.
+</dd>
+<dt><span class="kind">def</span> <code>get_user_id(user)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>create_test_user()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>create_test_user_with_pay_prov_sid(sid)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="signup">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/users/signup.py">signup.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>signup(email, pw, fname, lname, org)</code></dt>
+<dd>Create user.
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

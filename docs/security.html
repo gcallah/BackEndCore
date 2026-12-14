@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>security — authentication and authorization · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html" class="current">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>security — authentication and authorization</h1>
+<p class="lede">Passwords, auth keys, API keys and named security protocols.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security"><code>backendcore/security/</code></a></p>
+<h2>Overview</h2>
+
+<ul>
+<li><strong>password.py</strong>: checks salted password hashes and creates
+and redeems password-reset tokens.</li>
+<li><strong>auth_key.py</strong>: per-user session keys ("stay logged in").
+It generates and stores keys, checks for expiry (<code>AUTH_KEY_TTL</code>,
+set in <code>settings.py</code>), and looks up users by key.</li>
+<li><strong>api_key.py</strong>: a simple in-memory registry of API keys.</li>
+<li><strong>feature_password.py</strong>: per-feature pass phrases with expiry
+dates.</li>
+<li><strong>sec_manager2.py</strong>: the security manager. A
+<code>SecProtocol</code> has a unique name and maps each action
+(<code>create</code>, <code>read</code>, <code>update</code>,
+<code>delete</code>) to an <code>ActionChecks</code>. The checks say which of
+auth key, API key, pass phrase, user list and valid codes the action requires.
+Protocols live in the client's database (collection
+<code>security_protocols</code>). <code>is_permitted()</code> is the single
+question application code asks.</li>
+<li><strong>settings.py</strong>, <strong>utils.py</strong>,
+<strong>constants.py</strong>: TTLs (<code>AUTH_KEY_TTL</code>,
+<code>PW_RESET_TOK_TTL</code>, in minutes), salt generation and UTC time
+helpers.</li>
+</ul>
+
+<p class="tests">Tests: 89 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="api_key">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
+<p class="moddoc">api_key.py: handles api key authorization.</p>
+<dl>
+<dt><span class="kind">def</span> <code>clear_keys()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>num_keys()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add(key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>exists(key)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="auth_key">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/auth_key.py">auth_key.py</a></h3>
+<p class="moddoc">Authorization key methods.</p>
+<dl>
+<dt><span class="kind">def</span> <code>get_user_key(user_id)</code></dt>
+<dd>Return a (string) key this user can use to "stay logged in." (Whatever an app decides that means.) Return None if bad credentials.
+</dd>
+<dt><span class="kind">def</span> <code>update_key(user_id, new_key)</code></dt>
+<dd>Update a user's auth key
+</dd>
+<dt><span class="kind">def</span> <code>set_auth_key(email)</code></dt>
+<dd>Generates a new API user auth key and saves it to the user.
+</dd>
+<dt><span class="kind">def</span> <code>exists_user_with_key(key)</code></dt>
+<dd>Returns true if user with the given key exists.
+</dd>
+<dt><span class="kind">def</span> <code>is_key_expired(user_id, key)</code></dt>
+<dd>Returns True if the key has expired.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_key(user_id, auth_key)</code></dt>
+<dd>Returns whether key is valid.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_user_id_by_key(auth_key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_key_only(auth_key)</code></dt>
+<dd>Temporary function until the frontend sends back user_id with login. Messy
+</dd>
+<dt><span class="kind">def</span> <code>create_auth_key_hdr(auth_key)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="constants">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/constants.py">constants.py</a></h3>
+<p class="empty">Constants only.</p>
+</section>
+<section class="module" id="feature_password">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/feature_password.py">feature_password.py</a></h3>
+<p class="moddoc">Authorize user to update a resource. Will connect to our db to authenticate... for now we just have a single OK phrase, since we just have a single use case.</p>
+<dl>
+<dt><span class="kind">def</span> <code>fetch_by_password(password, user_id)</code></dt>
+<dd>Fetch a record based upon a unique password.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_password(password)</code></dt>
+<dd>Capture our requirements here.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_feature(feature)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>del_password_by_id(_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add_password(password, user, expire_date, feature)</code></dt>
+<dd>Add a password and return the object id, or None if we fail.
+</dd>
+<dt><span class="kind">def</span> <code>password_exists(password, user_id)</code></dt>
+<dd>Is this password already in the user DB? Returns True is so, else False.
+</dd>
+<dt><span class="kind">def</span> <code>phrase_ok(feature, phrase, user_id)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="password">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/password.py">password.py</a></h3>
+<p class="moddoc">Contains user password functions. We must devise a time strategy so we use a uniform timezone for all datetime objects.</p>
+<dl>
+<dt><span class="kind">def</span> <code>correct_pw(email, pw)</code></dt>
+<dd>Checks that the user's entered password is correct.
+</dd>
+<dt><span class="kind">def</span> <code>pw_matches(password_hash, password, salt)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>create_pw_reset_token(email)</code></dt>
+<dd>Generates a password reset token and saves it to the user.
+</dd>
+<dt><span class="kind">def</span> <code>reset_pw(email, token, new_pw)</code></dt>
+<dd>Resets the user's password.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_reset_tok(email, token)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="sec_manager2">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager2.py">sec_manager2.py</a></h3>
+<p class="moddoc">Manager of security protocols. Each protocol has a unique name. Attempts to add a name a second time will fail with a ValueError.</p>
+<dl>
+<dt><span class="kind">def</span> <code>needs_protocols(fn)</code></dt>
+<dd>Should be used to decorate any function that directly uses the protocols. Functions that call functions that use the protocols don't need this decorator.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_action(action)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">class</span> <code>ActionChecks</code></dt>
+<dd>The defaults will mean no checks.
+<ul class="methods">
+<li><code>.to_json()</code></li>
+<li><code>.is_valid_auth_key(user_id, auth_key)</code></li>
+<li><code>.is_valid_api_key(user_id, api_key)</code></li>
+<li><code>.is_valid_pass_phrase(user_id, pass_phrase)</code> — This is a temporary expedient!</li>
+<li><code>.is_valid_user(user_id, user)</code> — This method gets the user twice so the others can get it once!</li>
+<li><code>.is_valid_code(user_id, code)</code> — This method compares the code passed to the dictionary of valid codes. Note that the dictionary is of the format: {code_name: code}. Also, we don't actually use the user_id</li>
+<li><code>.is_permitted(user_id, check_vals)</code> — If any test fails return False.</li>
+<li><code>.has_validate_user()</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>SecProtocol</code></dt>
+<dd>The defaults will mean no checks for anything.
+<ul class="methods">
+<li><code>.to_json()</code></li>
+<li><code>.get_name()</code></li>
+<li><code>.is_permitted(action, user_id, check_vals)</code></li>
+<li><code>.is_valid_user(action, user_id)</code> — Must pass user_id to the action twice!</li>
+<li><code>.add_user(user_id, actions)</code></li>
+<li><code>.delete_user(user_id, actions)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">def</span> <code>is_permitted(prot_name, action, user_id, auth_key, api_key, phrase, code)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_key(prot_name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_user(prot_name, action, user)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add(protocol)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>exists(name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete(name)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>checks_from_json(check_json)</code></dt>
+<dd>Takes the output from the db for the check and turns it into a check object.
+</dd>
+<dt><span class="kind">def</span> <code>protocol_from_json(protocol_json)</code></dt>
+<dd>Takes the output from the db and turns it into a protocol object. There is only one key in the main json: it is the name of the protocol.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_all()</code></dt>
+<dd>Gets all the security protocols from the db and puts them in protocols
+</dd>
+<dt><span class="kind">def</span> <code>refresh_all()</code></dt>
+<dd>Clears the sec manager dict before calling fetch_all
+</dd>
+<dt><span class="kind">def</span> <code>add_to_db(protocol)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_journal_protocol_name()</code></dt>
+<dd>We are assuming that CAT is the default journal for now This code should move: security should not have to know about JOURNAL_CODE.
+</dd>
+<dt><span class="kind">def</span> <code>add_user_to_protocol(protocol_name, user_id, actions)</code></dt>
+<dd>Adds a user to the specified actions of a given protocol. If no actions are provided, they are added to all actions.
+</dd>
+<dt><span class="kind">def</span> <code>delete_user_from_protocol(protocol_name, user_id, actions)</code></dt>
+<dd>Deletes a user from the specified actions of a given protocol. If no actions are provided, they are deleted from all actions.
+</dd>
+</dl>
+</section>
+<section class="module" id="settings">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/settings.py">settings.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>get_auth_key_ttl()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_pw_reset_ttl()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_pw_reset_ttl_seconds()</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="utils">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/utils.py">utils.py</a></h3>
+<p class="moddoc">Contains methods that otherwise have no home.</p>
+<dl>
+<dt><span class="kind">def</span> <code>gen_salt()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>now()</code></dt>
+<dd>Generates "now" in UTC.
+</dd>
+<dt><span class="kind">def</span> <code>naive_now()</code></dt>
+<dd>Generates "now" as TZ naive datetime.
+</dd>
+<dt><span class="kind">def</span> <code>naive_dt_from_db(time_rec, time_part)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

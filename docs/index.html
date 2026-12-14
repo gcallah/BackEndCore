@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html" class="current">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>BackEndCore</h1>
+<p class="lede">Core back-end code for DataMixMaster's services.</p>
+
+<p><strong>BackEndCore</strong> is the shared Python back-end library behind
+DataMixMaster and related client applications. It provides a single data layer
+that runs on MongoDB or SQL, user accounts and authentication, a configurable
+security-protocol manager, outgoing email, and a Flask-RESTX API that exposes
+them. Applications install it as a package (<code>pip install</code> from this
+repo; see <code>setup.py</code>) and build their own endpoints on top.</p>
+
+<h2>Packages</h2>
+<table class="packages">
+<thead><tr><th>Package</th><th>What it does</th><th class="num">Modules</th><th class="num">Tests</th></tr></thead>
+<tbody>
+<tr><td><a href="api.html"><code>api</code></a></td><td>Flask-RESTX namespaces exposing users, security and text over HTTP.</td><td class="num">7</td><td class="num">28</td></tr><tr><td><a href="common.html"><code>common</code></a></td><td>Constants, client configuration, hashing, validation and date/time formatting.</td><td class="num">7</td><td class="num">81</td></tr><tr><td><a href="data.html"><code>data</code></a></td><td>One database API over MongoDB and SQL, plus cached collections and field/form helpers.</td><td class="num">7</td><td class="num">131</td></tr><tr><td><a href="databases.html"><code>data/databases</code></a></td><td>MongoDB and SQLAlchemy/SQLite drivers that share one interface.</td><td class="num">3</td><td class="num">80</td></tr><tr><td><a href="emailer.html"><code>emailer</code></a></td><td>SendGrid and SMTP senders, password-reset mail and the contact form.</td><td class="num">6</td><td class="num">15</td></tr><tr><td><a href="env.html"><code>env</code></a></td><td>Helpers for reading on/off flags from environment variables.</td><td class="num">1</td><td class="num">8</td></tr><tr><td><a href="security.html"><code>security</code></a></td><td>Passwords, auth keys, API keys and named security protocols.</td><td class="num">8</td><td class="num">89</td></tr><tr><td><a href="templates.html"><code>templates</code></a></td><td>A cached data entity for templates, with field definitions and a query form.</td><td class="num">3</td><td class="num">18</td></tr><tr><td><a href="text.html"><code>text</code></a></td><td>Site text blocks keyed by title, edited through the API.</td><td class="num">3</td><td class="num">11</td></tr><tr><td><a href="users.html"><code>users</code></a></td><td>User records, sign-up, login, edit groups and report recipients.</td><td class="num">4</td><td class="num">36</td></tr>
+</tbody>
+</table>
+<h2>How the pieces fit</h2>
+<pre class="diagram">  api  (Flask-RESTX endpoints)
+   │
+   ├── users ─────── security (passwords, auth keys, protocols)
+   │     │                │
+   ├── text, templates    ├── emailer (password reset, contact)
+   │     │                │
+   └─────┴──── data (db_connect, DataCollection caches)
+                    │
+              data/databases (MongoDB | SQLite)
+   common, env: used everywhere</pre>
+<h2>Getting started</h2>
+
+<pre>python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+make all_tests        # flake8 + pytest for every package (MongoDB by default;
+                      #   DATABASE=sqlite_mem make all_tests uses in-memory SQLite)
+./local.sh            # dev API server on http://127.0.0.1:8000</pre>
+<p>Configuration is entirely through environment variables. The main ones are
+<code>DATABASE</code>, <code>LOCAL_MONGO</code>, <code>CLIENT_CODE</code>,
+<code>MONGO_PASSWD</code>, <code>SENDGRID_API_KEY</code>,
+<code>MAIL_METHOD</code> and <code>FRONTEND_BASE_URL</code>. Each package page
+lists the ones it reads.</p>
+
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

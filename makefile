@@ -30,3 +30,7 @@ prod: all_tests github
 dev_env:
 	pip3 install --upgrade pip
 	pip3 install -r requirements-dev.txt
+
+# Rebuild the GitHub Pages site in docs/ from the code's docstrings.
+site: FORCE
+	python3 bin/build_site.py

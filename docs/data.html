@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>data — database access and caching · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html" class="current">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>data — database access and caching</h1>
+<p class="lede">One database API over MongoDB and SQL, plus cached collections and field/form helpers.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data"><code>backendcore/data/</code></a></p>
+<h2>Overview</h2>
+
+<p>This is the data layer. Application code calls
+<code>backendcore.data.db_connect</code> and never talks to a specific database.
+<code>db_connect</code> sends each call to the back end named by the
+<code>DATABASE</code> environment variable:</p>
+<table>
+<thead><tr><th><code>DATABASE</code></th><th>Back end</th></tr></thead>
+<tbody>
+<tr><td><code>MongoDB</code> (default)</td><td><code>databases/mongo_connect.py</code>. Uses Atlas unless <code>LOCAL_MONGO=1</code>.</td></tr>
+<tr><td><code>sqlite</code></td><td><code>databases/sql_connect.py</code>, with a file at <code>$SQLITE_LOC/$SQL_DB_NM</code>.</td></tr>
+<tr><td><code>sqlite_mem</code></td><td>The same SQL back end in memory. Handy for tests and local work without MongoDB.</td></tr>
+</tbody>
+</table>
+<p>Decorate functions that touch the database with <code>@needs_db</code>,
+which connects on first use. Setting <code>TEST_DB=1</code> prefixes every
+database name with <code>test_</code>.</p>
+<ul>
+<li><strong>caching.py</strong>: <code>DataCollection</code> is an in-memory
+cache over one collection. It loads lazily, fetches by key or field value,
+supplies pick-list choices, and passes add, update and delete through to the
+database. The <code>@needs_cache</code> decorator registers a cache when it is
+first used.</li>
+<li><strong>query.py</strong>: functional helpers over lists of records:
+list-to-dict conversion (single or combined keys), regex search and choices.</li>
+<li><strong>fields.py</strong>: reads field-description dicts (display names,
+choices, and range fields with low and high values).</li>
+<li><strong>form_filler.py</strong>: fills in a form interactively from a
+notebook or the command line.</li>
+<li><strong>map.py</strong>: immutable code-to-meaning maps
+(<code>Map</code>) and two-way maps (<code>BiMap</code>).</li>
+<li><strong>to_json.py</strong>: turns any object in the system into JSON,
+calling nested <code>to_json()</code> methods and lifting
+<code>OTHER_FLDS</code>.</li>
+</ul>
+<p>See also <a href="databases.html">data/databases</a> for the drivers.</p>
+
+<p class="tests">Tests: 131 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="caching">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/caching.py">caching.py</a></h3>
+<p class="moddoc">Our interface to a collection of data.</p>
+<dl>
+<dt><span class="kind">def</span> <code>can_do_math(record, fld)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">class</span> <code>DataCollection</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.is_db_id(fld_nm)</code></li>
+<li><code>.is_registered(cache_name)</code></li>
+<li><code>.get_cache(cache_name)</code></li>
+<li><code>.clear_collections()</code> — For tests to clear previous instantiations.</li>
+<li><code>.fetch_list(filters)</code></li>
+<li><code>.fetch_dict(filters)</code> — Sometimes it is more convenient to have a dictionary than a list!</li>
+<li><code>.fetch_by_key(key_val)</code> — The key must be unique in our db, so we can fetch a unique record based on just it.</li>
+<li><code>.fetch_keys()</code> — Fetches a list of the keys</li>
+<li><code>.fetch_by_fld_val(fld, val, test_membership)</code> — Fetches records with a field that matches a specific value. Returns a dict.</li>
+<li><code>.exists(key_val)</code> — Is a record with this code already in the factor DB? Returns True if so, else False.</li>
+<li><code>.get_choices()</code> — For pick lists.</li>
+<li><code>.clear_cache()</code></li>
+<li><code>.empty_cache()</code></li>
+<li><code>.add(rec, clear_cache)</code> — Creates a new record. If a record already has the given key_val, raise ValueError. By default we just clear the cache but if it is large we might not want to do that.</li>
+<li><code>.add_many(recs, clear_cache)</code> — Creates many new records based on a list of record dicts. Returns DB result of the insert.</li>
+<li><code>.update(key_val, update_dict, by_id, upsert)</code></li>
+<li><code>.update_fld(key_val, fld_nm, fld_val, by_id)</code> — Updates a field in a single record.</li>
+<li><code>.delete(key_val, by_id)</code> — Deletes a record by key_val. If the key_val doesn't exist raises ValueError. Otherwise, return the DB result of the delete.</li>
+<li><code>.delete_many(filters)</code> — Deletes many records based on filters. Returns the DB result of the delete.</li>
+<li><code>.aggregate(pipeline)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">def</span> <code>get_cache(cache_nm)</code></dt>
+<dd>Provide a functional interface to DataCollection.get_cache.
+</dd>
+<dt><span class="kind">def</span> <code>is_registered(cache_nm)</code></dt>
+<dd>Provide a functional interface to DataCollection.is_registered.
+</dd>
+<dt><span class="kind">def</span> <code>needs_cache(fn, cache_nm, db_nm, collect_nm, key_fld, sort_order, sort_fld, no_id)</code></dt>
+<dd>Should be used to decorate any function that uses data.collection methods.
+</dd>
+</dl>
+</section>
+<section class="module" id="db_connect">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/db_connect.py">db_connect.py</a></h3>
+<p class="moddoc">This is the interface to our database, whatever our database may be.</p>
+<dl>
+<dt><span class="kind">def</span> <code>setup_connection(db_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_db(db_type)</code></dt>
+<dd>Sets up connection to appropriate DB.
+</dd>
+<dt><span class="kind">def</span> <code>needs_db(fn)</code></dt>
+<dd>Should be used to decorate any function that directly uses the DB. Functions that call functions that use the DB don't need this decorator.
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_id(rec_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_db_id_len()</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>time_str_from_rec(rec)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>read_one(db_nm, clct_nm, filters, no_id)</code></dt>
+<dd>Fetch one record that meets filters.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_one(db_nm, clct_nm, filters, no_id)</code></dt>
+<dd>Deprecated name for read_one: eliminate eventually!
+</dd>
+<dt><span class="kind">def</span> <code>create_id_filter(_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_id(db_nm, clct_nm, _id, no_id)</code></dt>
+<dd>Fetch the record identified by _id if it exists. We convert the passed in string to an ID for our user.
+</dd>
+<dt><span class="kind">def</span> <code>delete_success(del_obj)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>num_deleted(del_obj)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete(db_nm, clct_nm, filters)</code></dt>
+<dd>Delete one record that meets filters.
+</dd>
+<dt><span class="kind">def</span> <code>del_one(db_nm, clct_nm, filters)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete_many(db_nm, clct_nm, filters)</code></dt>
+<dd>Delete many records that meet filters.
+</dd>
+<dt><span class="kind">def</span> <code>del_many(db_nm, clct_nm, filters)</code></dt>
+<dd>old name for delete_many
+</dd>
+<dt><span class="kind">def</span> <code>delete_by_id(db_nm, clct_nm, _id)</code></dt>
+<dd>Delete one record identified by id. We convert the passed in string to an ID for our user.
+</dd>
+<dt><span class="kind">def</span> <code>del_by_id(db_nm, clct_nm, _id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>read(db_nm, clct_nm, sort, sort_fld, no_id, limit, filters)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>fetch_all(db_nm, clct_nm, sort, sort_fld, no_id)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>select_cursor(db_nm, clct_nm, filters, sort, sort_fld, proj, limit)</code></dt>
+<dd>A select that directly returns the db cursor.
+</dd>
+<dt><span class="kind">def</span> <code>select(db_nm, clct_nm, filters, sort, sort_fld, proj, limit, no_id, exclude_flds)</code></dt>
+<dd>Select records from a collection matching filters.
+</dd>
+<dt><span class="kind">def</span> <code>rename(db_nm, clct_nm, nm_map)</code></dt>
+<dd>Renames specified fields on all documents in a collection.
+</dd>
+<dt><span class="kind">def</span> <code>create(db_nm, clct_nm, doc, with_date)</code></dt>
+<dd>Returns the str() of the inserted ID, or None on failure. `with_date=True` adds the current date to any inserted doc.
+</dd>
+<dt><span class="kind">def</span> <code>insert_doc(db_nm, clct_nm, doc, with_date)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>add_fld_to_all(db_nm, clct_nm, new_fld, value)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code></dt>
+<dd>This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.
+</dd>
+<dt><span class="kind">def</span> <code>update(db_nm, clct_nm, filters, update_dict, upsert)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>update_doc(db_nm, clct_nm, filters, update_dict, upsert)</code></dt>
+<dd>The old name for update.
+</dd>
+<dt><span class="kind">def</span> <code>upsert(db_nm, clct_nm, filters, update_dict)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>upsert_doc(db_nm, clct_nm, filters, update_dict)</code></dt>
+<dd>The old name: replace when found.
+</dd>
+<dt><span class="kind">def</span> <code>update_success(update_obj)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>num_updated(update_obj)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>append_to_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete_from_list(db_nm, clct_nm, filter_fld_nm, filter_fld_val, list_nm, new_list_item)</code></dt>
+<dd>Note: This has only been implemented for mongoDB for now.
+</dd>
+<dt><span class="kind">def</span> <code>create_table(table_nm, columns, key_fld, from_table)</code></dt>
+<dd>Note: This has only been implemented for SQL for now.
+</dd>
+</dl>
+</section>
+<section class="module" id="fields">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/fields.py">fields.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>get_fld_names(flds)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_disp_name(flds, fld_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_full_choices_dict(flds, fld_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_choices(flds, fld_nm)</code></dt>
+<dd>For dropdowns for choices.
+</dd>
+<dt><span class="kind">def</span> <code>get_choice(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_choice_descr(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_choice(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>is_range_fld(flds, fld_nm)</code></dt>
+<dd>If ANY value is a range, all must be.
+</dd>
+<dt><span class="kind">def</span> <code>get_low_val(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_high_val(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_range_choice(flds, fld_nm, choice)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>rm_extra_flds(wanted_flds, existing_flds)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="form_filler">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/form_filler.py">form_filler.py</a></h3>
+<p class="moddoc">A utility for filling in a form in a notebook or from the command line.</p>
+<dl>
+<dt><span class="kind">def</span> <code>get_form_descr(fld_descrips)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_fld_names(fld_descrips)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_query_fld_names(fld_descrips)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_input(dflt, opt, qstn)</code></dt>
+<dd>So we can mock patch this.
+</dd>
+<dt><span class="kind">def</span> <code>form(fld_descrips)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="map">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/map.py">map.py</a></h3>
+<p class="moddoc">This type is intended to handle immutable dictionaries, that map between some code and its meaning. We have found these come up frequently in our work.</p>
+<dl>
+<dt><span class="kind">class</span> <code>Map</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.get_name()</code></li>
+<li><code>.get_choices()</code></li>
+<li><code>.is_valid(code)</code></li>
+<li><code>.get(code, default)</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>BiMap</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.is_rev_valid(val)</code></li>
+<li><code>.rev_get(val, default)</code></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section class="module" id="query">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/query.py">query.py</a></h3>
+<p class="moddoc">Some common functions dealing with our data caches. The actual caches appear in the modules dealing with the relevant data entity.</p>
+<dl>
+<dt><span class="kind">def</span> <code>fetch_list(db_nm, collect_nm, sort_fld)</code></dt>
+<dd>Fetch all of some docs: returns a list.
+</dd>
+<dt><span class="kind">def</span> <code>list_to_dict(key, recs, del_key)</code></dt>
+<dd>Sometimes it is more convenient to have a dictionary than a list!
+</dd>
+<dt><span class="kind">def</span> <code>make_combined_key(record, primary_key, secondary_key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>make_combined_key_str(record, primary_key, secondary_key)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>list_to_dict_multi_key(primary_key, secondary_key, recs, stringify)</code></dt>
+<dd>Similar to list_to_dict, but creates the dictionary key using two key values instead of one. If stringify is set to True, the keys are no longer tuples of the key values, but rather a string of the values.
+</dd>
+<dt><span class="kind">def</span> <code>add(db_nm, collect_nm, rec)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>delete_by_code(db_nm, collect_nm, code, code_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>regex_search(fld_nm, val, data)</code></dt>
+<dd>We can add consider case later, if we need to.
+</dd>
+<dt><span class="kind">def</span> <code>regex_intersect_search(fld_dict, data)</code></dt>
+<dd>fld_dict is a dictionary where the keys are the fields being searched, and the values are the search valus Runs multiple regex searched on several fields, and only returns items that match all searches
+</dd>
+<dt><span class="kind">def</span> <code>fetch_by_fld_val(fld_nm, val, data_set, test_membership)</code></dt>
+<dd>test_membership is for when we have a list of values.
+</dd>
+<dt><span class="kind">def</span> <code>get_choices(recs, key_nm, val_nm)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_fld(recs, key_val, fld_nm)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="to_json">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/to_json.py">to_json.py</a></h3>
+<p class="moddoc">Converts an arbitrary object from our system to json. Requirement: Any component that cannot natively be jsonified must have a `to_json()` method! Optional: If the object has an data member named by the constant here called `OTHER_FLDS`, then we will "lift" those fields up to the top JSON level. Also, certain fields can be excluded from the "JSONing"</p>
+<dl>
+<dt><span class="kind">def</span> <code>is_native_json(fld)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>to_json(some_obj, excludes)</code></dt>
+<dd>A standard way to "JSONify" any object in our system. It allows for excluded fields, fields that need `to_json()` called on them, and a catch-all OTHER_FLDS that need to be lifted up to the top level. (OTHER_FLDS should be in a dict with that name.)
+</dd>
+<dt><span class="kind">class</span> <code>InnerObj</code></dt>
+<dd>
+<ul class="methods">
+<li><code>.to_json()</code></li>
+</ul>
+</dd>
+<dt><span class="kind">class</span> <code>TestObj</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>

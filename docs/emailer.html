@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emailer — outgoing email · BackEndCore</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">BackEndCore</a>
+<a class="repo" href="https://github.com/gcallah/BackEndCore">GitHub</a>
+</header>
+<div class="layout">
+<nav><a href="index.html">Overview</a>
+<a href="api.html">api</a>
+<a href="common.html">common</a>
+<a href="data.html">data</a>
+<a href="databases.html">data/databases</a>
+<a href="emailer.html" class="current">emailer</a>
+<a href="env.html">env</a>
+<a href="security.html">security</a>
+<a href="templates.html">templates</a>
+<a href="text.html">text</a>
+<a href="users.html">users</a></nav>
+<main>
+
+<h1>emailer — outgoing email</h1>
+<p class="lede">SendGrid and SMTP senders, password-reset mail and the contact form.</p>
+<p class="path"><a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer"><code>backendcore/emailer/</code></a></p>
+<h2>Overview</h2>
+
+<ul>
+<li><strong>api_send.py</strong>: sends mail, with optional attachments,
+through SendGrid (<code>SENDGRID_API_KEY</code>).</li>
+<li><strong>smtp_send.py</strong>: sends HTML mail over SMTP, for clients
+without SendGrid.</li>
+<li><strong>pw_reset.py</strong>: builds and sends the password-reset link
+email. <code>MAIL_METHOD</code> chooses <code>api</code> or <code>smtp</code>,
+and the link points at <code>FRONTEND_BASE_URL</code>.</li>
+<li><strong>contact.py</strong> and <strong>contact_form.py</strong>: the
+contact form. The form logs each request to the database and forwards it to the
+client's sales email.</li>
+<li><strong>user_email.py</strong>: normalizes email addresses, since they're
+treated as case-insensitive.</li>
+</ul>
+
+<p class="tests">Tests: 15 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<h2 id="reference">Module reference</h2>
+<section class="module" id="api_send">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/api_send.py">api_send.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>encode_file(file)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_attachment(file)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>send_mail(to_emails, subject, content, from_email, reply_email, file)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="contact">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/contact.py">contact.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>add_contact_to_db(email, subject, message, project)</code></dt>
+<dd>Logs the fact that someone reached out to sales.
+</dd>
+<dt><span class="kind">def</span> <code>send_contact_email(email, subject, message, project)</code></dt>
+<dd>Sends the information provided by the sender to the backend client's sales email.
+</dd>
+<dt><span class="kind">def</span> <code>process_contact_form(email, subject, message, project)</code></dt>
+<dd>Creates an entry in the database for the contact request, then sends an email to the designated client's mailing address. Email, subject and message fields are mandatory, whereas project is optional.
+</dd>
+</dl>
+</section>
+<section class="module" id="contact_form">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/contact_form.py">contact_form.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>get_form()</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="pw_reset">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/pw_reset.py">pw_reset.py</a></h3>
+<p class="moddoc">Code to send a password reset email.</p>
+<dl>
+<dt><span class="kind">def</span> <code>get_base_url()</code></dt>
+<dd>A patch location!
+</dd>
+<dt><span class="kind">def</span> <code>get_test_url()</code></dt>
+<dd>A patch location
+</dd>
+<dt><span class="kind">def</span> <code>is_valid_mail_method(method)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>check_for_slash(base_url)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>set_base_url(testing_env)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>send_email(user_email, message, method)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>get_message(base_url, params, tok_ttl_minutes)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>send_pw_reset(reset_tok, user_email, tok_ttl_seconds, method, testing_env)</code></dt>
+<dd>
+</dd>
+</dl>
+</section>
+<section class="module" id="smtp_send">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/smtp_send.py">smtp_send.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>send_mail(smtp_serv_host, sender, sender_pw, subject, recipients, html_body, attachment)</code></dt>
+<dd>
+</dd>
+<dt><span class="kind">def</span> <code>slugify(s)</code></dt>
+<dd>Lower-cases string and converts spaces and dashes to underscores.
+</dd>
+</dl>
+</section>
+<section class="module" id="user_email">
+<h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/user_email.py">user_email.py</a></h3>
+<dl>
+<dt><span class="kind">def</span> <code>normalize_email(email_addr)</code></dt>
+<dd>We are assuming emails are case insensitive, so all this does is lowercase them
+</dd>
+</dl>
+</section>
+
+</main>
+</div>
+<footer>
+<p>BackEndCore by <a href="https://gcallah.github.io/">Gene Callahan</a> ·
+<a href="https://github.com/gcallah/BackEndCore">source on GitHub</a> ·
+generated from the code by <code>bin/build_site.py</code></p>
+</footer>
+</body>
+</html>
