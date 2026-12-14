@@ -29,8 +29,8 @@ def fetch_by_password(password: str, user_id: str):
     """
     Fetch a record based upon a unique password.
     """
-    return dbc.fetch_one(FT_PW_DB, FT_PW_COLLECTION,
-                         filters={PSWD: password, USER: user_id})
+    return dbc.read_one(FT_PW_DB, FT_PW_COLLECTION,
+                        filters={PSWD: password, USER: user_id})
 
 
 def is_valid_password(password):
@@ -49,7 +49,7 @@ def is_valid_feature(feature):
 
 
 def del_password_by_id(_id: str):
-    return dbc.del_by_id(FT_PW_DB, FT_PW_COLLECTION, _id)
+    return dbc.delete_by_id(FT_PW_DB, FT_PW_COLLECTION, _id)
 
 
 def add_password(password: str, user: str,
@@ -64,14 +64,14 @@ def add_password(password: str, user: str,
     # through carefully!
     if not is_valid_feature(feature):
         return None
-    return dbc.insert_doc(FT_PW_DB,
-                          FT_PW_COLLECTION,
-                          {PSWD: password,
-                           USER: user,
-                           CREATE_DATE:
-                           tfmt.get_today(),
-                           EXPIRE_DATE: None,
-                           FEATURE: feature})
+    return dbc.create(FT_PW_DB,
+                      FT_PW_COLLECTION,
+                      {PSWD: password,
+                       USER: user,
+                       CREATE_DATE:
+                       tfmt.get_today(),
+                       EXPIRE_DATE: None,
+                       FEATURE: feature})
 
 
 def password_exists(password: str, user_id: str):

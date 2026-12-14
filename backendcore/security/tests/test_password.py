@@ -51,7 +51,7 @@ def test_req_pw_reset_token(temp_user):
     """
     token = pwd.create_pw_reset_token(uqry.TEST_EMAIL)
     print(f'{token=}')
-    updated_user = uqry.fetch_user(uqry.TEST_EMAIL)
+    updated_user = uqry.fetch_by_key(uqry.TEST_EMAIL)
     assert updated_user[uqry.PW_RES_TOK]
 
 
@@ -89,7 +89,7 @@ def test_expired_pw_reset_tok(temp_user):
     # with (pytest.raises(wz.Unauthorized),
     with (pytest.raises(ValueError),
           mock.patch('backendcore.security.utils.now') as mock_now):
-        user = uqry.fetch_user(uqry.TEST_EMAIL)
+        user = uqry.fetch_by_key(uqry.TEST_EMAIL)
         mock_now.return_value = (user[uqry.PW_RES_TOK_ISS_TIME]
                                  + PW_RESET_TOK_TTL
                                  + timedelta(minutes=1))
@@ -121,7 +121,7 @@ def test_reset_tok_expiry_uses_utc(elapsed, valid):
     The issue time and `now` must both be UTC: comparing with local time
     moved the expiry by the server's UTC offset.
     """
-    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+    with mock.patch.object(uqry, 'fetch_by_key', autospec=True,
                            return_value=_user_with_reset_tok()), \
          mock.patch('backendcore.data.db_connect.time_str_from_rec',
                     autospec=True, side_effect=lambda rec: rec), \
@@ -131,7 +131,7 @@ def test_reset_tok_expiry_uses_utc(elapsed, valid):
 
 
 def test_reset_tok_wrong_token():
-    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+    with mock.patch.object(uqry, 'fetch_by_key', autospec=True,
                            return_value=_user_with_reset_tok()), \
          mock.patch('backendcore.data.db_connect.time_str_from_rec',
                     autospec=True, side_effect=lambda rec: rec), \

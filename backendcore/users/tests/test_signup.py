@@ -39,7 +39,7 @@ def test_signup():
         fname='g',
         lname='c'
     )
-    assert uqry.fetch_user(email)
+    assert uqry.fetch_by_key(email)
     uqry.delete(email)
 
 

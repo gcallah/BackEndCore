@@ -140,7 +140,7 @@ def test_update_success(a_doc):
     Make sure that updated one can properly detect if a record has been
     updated.
     """
-    result = dbc.update_doc(TEST_DB, TEST_COLLECT, DEF_PAIR, DEF_PAIR)
+    result = dbc.update(TEST_DB, TEST_COLLECT, DEF_PAIR, DEF_PAIR)
     assert dbc.update_success(result)
 
 
@@ -150,8 +150,8 @@ def test_update_no_success(a_doc):
     Make sure that updated one can properly detect if a record has not been
     updated.
     """
-    result = dbc.update_doc(TEST_DB, TEST_COLLECT,
-                            {DEF_FLD: BAD_VAL}, DEF_PAIR)
+    result = dbc.update(TEST_DB, TEST_COLLECT,
+                        {DEF_FLD: BAD_VAL}, DEF_PAIR)
     assert not dbc.update_success(result)
 
 
@@ -161,8 +161,8 @@ def test_num_updated_single(a_doc):
     Make sure that num_updated can properly detect if a single record has been
     updated.
     """
-    result = dbc.update_doc(TEST_DB, TEST_COLLECT, DEF_PAIR,
-                            {DEF_FLD: 'new val'})
+    result = dbc.update(TEST_DB, TEST_COLLECT, DEF_PAIR,
+                        {DEF_FLD: 'new val'})
     assert dbc.num_updated(result) == 1
 
 
@@ -183,8 +183,8 @@ def test_num_updated_none(a_doc):
     Make sure that num_updated can properly detect if no records have been
     updated.
     """
-    result = dbc.update_doc(TEST_DB, TEST_COLLECT, {DEF_FLD: BAD_VAL},
-                            DEF_PAIR)
+    result = dbc.update(TEST_DB, TEST_COLLECT, {DEF_FLD: BAD_VAL},
+                        DEF_PAIR)
     assert dbc.num_updated(result) == 0
 
 
@@ -215,7 +215,7 @@ def test_delete_success(a_doc):
     Make sure that deleted one can properly detect if a record has been
     deleted.
     """
-    result = dbc.del_one(TEST_DB, TEST_COLLECT, filters=DEF_PAIR)
+    result = dbc.delete(TEST_DB, TEST_COLLECT, filters=DEF_PAIR)
     assert dbc.delete_success(result)
 
 
@@ -225,7 +225,7 @@ def test_delete_no_success(a_doc):
     Make sure that deleted one can properly detect if a record has not been
     deleted.
     """
-    result = dbc.del_one(TEST_DB, TEST_COLLECT, filters={DEF_FLD: BAD_VAL})
+    result = dbc.delete(TEST_DB, TEST_COLLECT, filters={DEF_FLD: BAD_VAL})
     assert not dbc.delete_success(result)
 
 
@@ -235,7 +235,7 @@ def test_num_deleted_single(a_doc):
     Make sure that num_deleted can properly detect if a single record has been
     deleted.
     """
-    result = dbc.del_one(TEST_DB, TEST_COLLECT, filters=DEF_PAIR)
+    result = dbc.delete(TEST_DB, TEST_COLLECT, filters=DEF_PAIR)
     assert dbc.num_deleted(result) == 1
 
 
@@ -245,7 +245,7 @@ def test_num_deleted_multiple(some_docs):
     Make sure that num_deleted can properly detect if several records have been
     deleted.
     """
-    result = dbc.del_many(TEST_DB, TEST_COLLECT, filters={})
+    result = dbc.delete_many(TEST_DB, TEST_COLLECT, filters={})
     assert dbc.num_deleted(result) > 1
 
 
@@ -255,7 +255,7 @@ def test_num_deleted_none(a_doc):
     Make sure that num_deleted can properly detect if no records have been
     deleted.
     """
-    result = dbc.del_one(TEST_DB, TEST_COLLECT, filters={DEF_FLD: BAD_VAL})
+    result = dbc.delete(TEST_DB, TEST_COLLECT, filters={DEF_FLD: BAD_VAL})
     assert dbc.num_deleted(result) == 0
 
 
@@ -311,7 +311,7 @@ def test_insert_doc_w_date():
     Make sure `with_date=True` adds a date field to the doc.
     """
     unique_val = rand_fld_val()
-    ret = dbc.insert_doc(
+    ret = dbc.create(
         TEST_DB,
         TEST_COLLECT,
         {DEF_FLD: unique_val},
@@ -400,3 +400,21 @@ def test_is_connection_error():
     assert not dbc.is_connection_error(still_valid)
     assert not dbc.is_connection_error(ValueError())
     assert not dbc.is_connection_error(pymongo.errors.DuplicateKeyError('dup'))
+
+
+@pytest.mark.parametrize('old, new, args', [
+    ('fetch_one', 'read_one', (TEST_DB, TEST_COLLECT)),
+    ('del_one', 'delete', (TEST_DB, TEST_COLLECT)),
+    ('del_many', 'delete_many', (TEST_DB, TEST_COLLECT)),
+    ('del_by_id', 'delete_by_id', (TEST_DB, TEST_COLLECT, 'an id')),
+    ('fetch_all', 'read', (TEST_DB, TEST_COLLECT)),
+    ('insert_doc', 'create', (TEST_DB, TEST_COLLECT, DEF_PAIR)),
+    ('update_doc', 'update', (TEST_DB, TEST_COLLECT, {}, DEF_PAIR)),
+    ('upsert_doc', 'upsert', (TEST_DB, TEST_COLLECT, {}, DEF_PAIR)),
+])
+def test_deprecated_names_warn_and_delegate(old, new, args):
+    with patch.object(dbc, new, autospec=True,
+                      return_value=RET_CONST) as mock_new, \
+         pytest.warns(DeprecationWarning, match=f'{old}.*{new}'):
+        assert getattr(dbc, old)(*args) == RET_CONST
+    mock_new.assert_called_once()

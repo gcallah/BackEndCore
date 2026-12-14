@@ -21,12 +21,12 @@ TEST_EDIT_GROUP = {
 
 
 def fetch_edit_groups() -> list:
-    return dbc.fetch_all(EDIT_GRP_DB, EDIT_GRP_COLLECT)
+    return dbc.read(EDIT_GRP_DB, EDIT_GRP_COLLECT)
 
 
 def fetch_edit_group(name: str) -> dict:
-    return dbc.fetch_one(EDIT_GRP_DB, EDIT_GRP_COLLECT,
-                         filters={NAME: name})
+    return dbc.read_one(EDIT_GRP_DB, EDIT_GRP_COLLECT,
+                        filters={NAME: name})
 
 
 def fetch_edit_group_users(name: str) -> list:
@@ -55,12 +55,12 @@ themselves.
 
 
 def add_edit_grp(edit_grp_dict):
-    return dbc.insert_doc(EDIT_GRP_DB, EDIT_GRP_COLLECT, edit_grp_dict)
+    return dbc.create(EDIT_GRP_DB, EDIT_GRP_COLLECT, edit_grp_dict)
 
 
 def del_edit_grp(edit_grp_nm):
-    return dbc.del_one(EDIT_GRP_DB, EDIT_GRP_COLLECT,
-                       {NAME: edit_grp_nm})
+    return dbc.delete(EDIT_GRP_DB, EDIT_GRP_COLLECT,
+                      {NAME: edit_grp_nm})
 
 
 def main():

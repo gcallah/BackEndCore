@@ -117,8 +117,8 @@ storage is what lets <code>append_to_list</code> and
 <li><code>.rename(db_nm, clct_nm, nm_map)</code> — Renames specified fields on all documents in a collection.</li>
 <li><code>.create(db_nm, clct_nm, doc, with_date)</code> — Returns the str() of the inserted ID, or None on failure. `with_date=True` adds the current date to any inserted doc.</li>
 <li><code>.add_fld_to_all(db_nm, clct_nm, new_fld, value)</code></li>
-<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.</li>
-<li><code>.update_fld_for_many(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field in many records. To update more than one field in a doc, use `update_doc`.</li>
+<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update`.</li>
+<li><code>.update_fld_for_many(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field in many records. To update more than one field in a doc, use `update`.</li>
 <li><code>.update(db_nm, clct_nm, filters, update_dict, upsert)</code></li>
 <li><code>.upsert(db_nm, clct_nm, filters, update_dict)</code></li>
 <li><code>.search_collection(db_nm, clct_nm, fld_nm, regex, active)</code> — Searches a collection for occurences of regex in fld_nm.</li>
@@ -152,7 +152,7 @@ storage is what lets <code>append_to_list</code> and
 <li><code>.select(db_nm, clct_nm, filters, sort, sort_fld, proj, limit, no_id, exclude_flds)</code> — Select records from a collection matching filters.</li>
 <li><code>.fetch_by_id(db_nm, clct_nm, _id, no_id)</code></li>
 <li><code>.update(db_nm, clct_nm, filters, update_dict, upsert)</code></li>
-<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.</li>
+<li><code>.update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code> — This should only be used when we just want to update a single field. To update more than one field in a doc, use `update`.</li>
 <li><code>.upsert(db_nm, clct_nm, filters, update_dict)</code> — Updates a record if it exists, otherwise creates it. Getting it based on read() feels hacky. SQLA has an on_conflict_do_update() but only in the postgres dialect. -Boaz 1/9/25</li>
 <li><code>.delete(db_nm, clct_nm, filters)</code> — Deletes documents matching the filters.</li>
 <li><code>.delete_by_id(db, clct_nm, id)</code> — Delete one record identified by id. We convert the passed in string to an ID for our user.</li>

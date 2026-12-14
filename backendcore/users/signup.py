@@ -39,7 +39,7 @@ def signup(email: str,
 
 
 def _exists(email: str):
-    if usr.user_exists(email):
+    if usr.exists(email):
         raise ValueError("A user with that email already exists.")
 
 

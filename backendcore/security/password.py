@@ -15,7 +15,7 @@ def correct_pw(email: str, pw: str) -> True:
     """
     Checks that the user's entered password is correct.
     """
-    user = uqry.fetch_user(email)
+    user = uqry.fetch_by_key(email)
     if not user:
         return False
     return pw_matches(
@@ -33,7 +33,7 @@ def create_pw_reset_token(email: str):
     """
     Generates a password reset token and saves it to the user.
     """
-    if not uqry.user_exists(email):
+    if not uqry.exists(email):
         return None
     token = _gen_token()
     salt = utl.gen_salt()
@@ -58,7 +58,7 @@ def reset_pw(email: str, token: str, new_pw: str):
 
 
 def is_valid_reset_tok(email: str, token: str) -> bool:
-    user = uqry.fetch_user(email)
+    user = uqry.fetch_by_key(email)
     if not user:
         return False
     pw_res_tok = user.get(uqry.PW_RES_TOK)

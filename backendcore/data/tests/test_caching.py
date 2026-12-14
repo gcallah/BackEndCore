@@ -136,7 +136,7 @@ def test_init_dup_collection(new_dcollect):
         cach.DataCollection(TEMP_DB, TEMP_COLLECT)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_list(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_list()
@@ -146,7 +146,7 @@ def test_fetch_list(mock_fetch, new_dcollect):
     assert len(ret) == len(TEST_LIST)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=deepcopy(TEST_LIST))
 def test_add_to_cache(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_list()
@@ -155,7 +155,7 @@ def test_add_to_cache(mock_fetch, new_dcollect):
     new_dcollect.clear_cache()
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_dict(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_dict()
@@ -168,7 +168,7 @@ def test_fetch_dict(mock_fetch, new_dcollect):
     assert VAL3 in ret
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_keys(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_keys()
@@ -178,7 +178,7 @@ def test_fetch_keys(mock_fetch, new_dcollect):
     assert VAL3 in ret
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_get_choices(mock_fetch, new_dcollect):
     ret = new_dcollect.get_choices()
@@ -188,21 +188,21 @@ def test_get_choices(mock_fetch, new_dcollect):
     assert VAL3 in ret
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_by_key(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_by_key(VAL1)
     assert ret == REC1
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_by_key_not_there(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_by_key('Not a value in the list!')
     assert ret is None
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_by_fld_val(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_by_fld_val(FLD2, VAL2)
@@ -210,20 +210,20 @@ def test_fetch_by_fld_val(mock_fetch, new_dcollect):
     assert (len(ret) == 1)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_fetch_by_fld_val_not_there(mock_fetch, new_dcollect):
     ret = new_dcollect.fetch_by_fld_val(FLD2, 'fake val')
     assert (len(ret) == 0)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_exists(mock_fetch, new_dcollect):
     assert new_dcollect.exists(VAL1)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_exists_not_there(mock_fetch, new_dcollect):
     assert not new_dcollect.exists('Not a value in the list!')
@@ -250,7 +250,7 @@ def test_add_keyfld_rec(new_keyfld_collect):
     new_keyfld_collect.delete(DIFF_KEY_VAL)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_add_duplicate(mock_fetch, new_dcollect):
     with pytest.raises(ValueError):
@@ -258,7 +258,7 @@ def test_add_duplicate(mock_fetch, new_dcollect):
         new_dcollect.add(REC1)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_add_no_key_fld(mock_fetch, new_dcollect):
     REC_NO_KEY = deepcopy(REC1)
@@ -267,20 +267,20 @@ def test_add_no_key_fld(mock_fetch, new_dcollect):
         new_dcollect.add(REC_NO_KEY)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_delete(mock_fetch, new_dcollect):
     assert new_dcollect.delete(VAL1)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_delete_not_there(mock_fetch, new_dcollect):
     with pytest.raises(ValueError):
         new_dcollect.delete('Not an existing key!')
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 @patch('backendcore.data.db_connect.update_success', autospec=True,
        return_value=True)
@@ -288,7 +288,7 @@ def test_update(mock_fetch, mock_update, new_dcollect):
     assert new_dcollect.update(VAL1, DIFF_REC)
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_update_not_there(mock_fetch, new_dcollect):
     with pytest.raises(ValueError):
@@ -302,7 +302,7 @@ def test_update_fld(some_recs):
     assert some_recs.fetch_by_key(VAL1)[FLD2] == NEW_VAL
 
 
-@patch('backendcore.data.db_connect.fetch_all', autospec=True,
+@patch('backendcore.data.db_connect.read', autospec=True,
        return_value=TEST_LIST)
 def test_clear_cache(mock_fetch, new_dcollect):
     assert new_dcollect.exists(VAL1)

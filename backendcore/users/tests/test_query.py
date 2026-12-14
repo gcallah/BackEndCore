@@ -4,6 +4,8 @@ This module tests our code for managing users.
 
 import random
 
+from unittest.mock import patch
+
 import pytest
 import os
 
@@ -44,14 +46,14 @@ def a_user():
     # let's try deleting the user first, in case some earlier test failure
     # left this user in the db.
     try:
-        usr.del_user(A_USERS_EMAIL)
+        usr.delete(A_USERS_EMAIL)
     except ValueError:
         pass
     user = usr.create_user(A_USERS_EMAIL, TEST_FN, TEST_LN,
                            'Salted password does not matter',
                            TEST_SALT)
     yield user
-    usr.del_user(A_USERS_EMAIL)
+    usr.delete(A_USERS_EMAIL)
 
 
 @pytest.mark.skip()
@@ -67,11 +69,11 @@ def test_list_users(a_user):
 
 
 def test_user_exists(a_user):
-    assert usr.user_exists(A_USERS_EMAIL)
+    assert usr.exists(A_USERS_EMAIL)
 
 
 def test_user_not_exists(a_user):
-    assert not usr.user_exists(GARBAGE_TEST_USER)
+    assert not usr.exists(GARBAGE_TEST_USER)
 
 
 @pytest.mark.skip("Can't use login in users tests: reversed heirarchy!")
@@ -111,7 +113,7 @@ def test_update_pw_reset_token(a_user):
     """
     TEST_TOKEN = '55b748d1-0162-486d-90ab-0d6cd84b4201'
     usr.update_pw_reset_token(A_USERS_EMAIL, TEST_SALT, TEST_TOKEN)
-    user = usr.fetch_user(A_USERS_EMAIL)
+    user = usr.fetch_by_key(A_USERS_EMAIL)
     assert user[usr.PW_RES_TOK] == TEST_TOKEN
 
 
@@ -128,7 +130,7 @@ def test_create_user():
     ret = usr.create_user(A_USERS_EMAIL, TEST_FN,
                           TEST_LN, VALID_PASSWD, TEST_SALT, TEST_ORG)
     assert ret is not None
-    usr.del_user(A_USERS_EMAIL)
+    usr.delete(A_USERS_EMAIL)
 
 
 def test_create_dup_user(a_user):
@@ -143,7 +145,7 @@ def test_create_dup_user(a_user):
 
 def test_del_no_such_user():
     with pytest.raises(ValueError):
-        usr.del_user(GARBAGE_TEST_USER)
+        usr.delete(GARBAGE_TEST_USER)
 
 
 def test_update_pw(a_user):
@@ -156,14 +158,14 @@ def test_update_pw(a_user):
                    usr.USER_COLLECT, {usr.EMAIL: A_USERS_EMAIL},
                    usr.PW_RES_TOK, 'some token value')
     usr.update_pw(A_USERS_EMAIL, TEST_SALT, 'ff3d599da14a41add6f74')
-    user = usr.fetch_user(A_USERS_EMAIL)
+    user = usr.fetch_by_key(A_USERS_EMAIL)
     assert user[usr.PW_RES_TOK] == ''
 
 
 def test_replace_rpt_recips(a_user):
     new_recips = ['fred@mac.com', 'bean@gmail.com']
     usr.replace_rpt_recips(A_USERS_EMAIL, new_recips)
-    user = usr.fetch_user(A_USERS_EMAIL)
+    user = usr.fetch_by_key(A_USERS_EMAIL)
     assert user[usr.RPT_RECIPS] == new_recips
 
 
@@ -202,9 +204,9 @@ def test_update_pay_prov_sid():
         return
     usr.create_test_user()
     usr.update_pay_prov_sid(usr.TEST_EMAIL, usr.TEST_PAY_PROV_SID)
-    user = usr.fetch_user(usr.TEST_EMAIL)
+    user = usr.fetch_by_key(usr.TEST_EMAIL)
     assert user[usr.PAY_PROV_SID] == usr.TEST_PAY_PROV_SID
-    usr.del_user(usr.TEST_EMAIL)
+    usr.delete(usr.TEST_EMAIL)
 
 
 def test_clear_pay_prov_sid():
@@ -215,9 +217,9 @@ def test_clear_pay_prov_sid():
     usr.create_test_user()
     usr.update_pay_prov_sid(usr.TEST_EMAIL, usr.TEST_PAY_PROV_SID)
     usr.clear_pay_prov_sid(usr.TEST_PAY_PROV_SID)
-    user = usr.fetch_user(usr.TEST_EMAIL)
+    user = usr.fetch_by_key(usr.TEST_EMAIL)
     assert user[usr.PAY_PROV_SID] is None
-    usr.del_user(usr.TEST_EMAIL)
+    usr.delete(usr.TEST_EMAIL)
 
 
 def test_update_user_pay_prov_id():
@@ -227,6 +229,19 @@ def test_update_user_pay_prov_id():
         return
     usr.create_test_user_with_pay_prov_sid()
     usr.update_pay_prov_user_id(usr.TEST_PAY_PROV_SID, TEST_PAY_PROV_USER_ID)
-    user = usr.fetch_user(usr.TEST_EMAIL)
+    user = usr.fetch_by_key(usr.TEST_EMAIL)
     assert user[usr.PAY_PROV_USER_ID] == TEST_PAY_PROV_USER_ID
-    usr.del_user(usr.TEST_EMAIL)
+    usr.delete(usr.TEST_EMAIL)
+
+
+@pytest.mark.parametrize('old, new', [
+    ('fetch_user', 'fetch_by_key'),
+    ('del_user', 'delete'),
+    ('user_exists', 'exists'),
+])
+def test_deprecated_names_warn_and_delegate(old, new):
+    with patch.object(usr, new, autospec=True,
+                      return_value='sentinel') as mock_new, \
+         pytest.warns(DeprecationWarning, match=f'{old}.*{new}'):
+        assert getattr(usr, old)('a@b.com') == 'sentinel'
+    mock_new.assert_called_once_with('a@b.com')

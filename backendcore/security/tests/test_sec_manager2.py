@@ -242,8 +242,8 @@ def temp_protocol():
     yield prot
     sm.delete(TEST_NAME)
     # Necessary due to add/delete user testing
-    dbc.del_one(sm.SEC_DB, sm.SEC_COLLECT,
-                filters={sm.PROT_NM: sm.TEST_NAME})
+    dbc.delete(sm.SEC_DB, sm.SEC_COLLECT,
+               filters={sm.PROT_NM: sm.TEST_NAME})
 
 
 # This one is not self-deleting.

@@ -93,11 +93,11 @@ class DataCollection(object):
     def fetch_list(self, filters=None):
         if self.data_list is None:
             if filters is None:
-                self.data_list = dbc.fetch_all(self.db_nm,
-                                               self.collect_nm,
-                                               no_id=self.no_id,
-                                               sort=self.sort_order,
-                                               sort_fld=self.sort_fld)
+                self.data_list = dbc.read(self.db_nm,
+                                          self.collect_nm,
+                                          no_id=self.no_id,
+                                          sort=self.sort_order,
+                                          sort_fld=self.sort_fld)
             else:
                 self.data_list = dbc.select(self.db_nm,
                                             self.collect_nm,
@@ -192,7 +192,7 @@ class DataCollection(object):
             raise ValueError('Key field value not provided')
         if self.exists(key_val):
             raise ValueError(f'Attempt to add an existing {key_val=}')
-        ret = dbc.insert_doc(self.db_nm, self.collect_nm, rec)
+        ret = dbc.create(self.db_nm, self.collect_nm, rec)
         if clear_cache:
             self.clear_cache()
         return ret
@@ -218,12 +218,12 @@ class DataCollection(object):
             search_dict = dbc.create_id_filter(key_val)
         else:
             search_dict = {self.key_fld: key_val}
-        ret = dbc.update_doc(self.db_nm,
-                             self.collect_nm,
-                             search_dict,
-                             update_dict,
-                             upsert=upsert,
-                             )
+        ret = dbc.update(self.db_nm,
+                         self.collect_nm,
+                         search_dict,
+                         update_dict,
+                         upsert=upsert,
+                         )
         self.clear_cache()
         return dbc.update_success(ret)
 
@@ -243,11 +243,11 @@ class DataCollection(object):
         if not self.exists(key_val):
             raise ValueError(f'Attempt to delete a non-existent {key_val=}.')
         if by_id:
-            ret = dbc.del_by_id(self.db_nm, self.collect_nm, key_val)
+            ret = dbc.delete_by_id(self.db_nm, self.collect_nm, key_val)
         else:
-            ret = dbc.del_one(self.db_nm,
-                              self.collect_nm,
-                              {self.key_fld: key_val})
+            ret = dbc.delete(self.db_nm,
+                             self.collect_nm,
+                             {self.key_fld: key_val})
         self.clear_cache()
         return ret
 

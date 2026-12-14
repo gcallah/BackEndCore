@@ -3,6 +3,7 @@ This is the interface to our database, whatever our database may be.
 """
 import logging
 import os
+import warnings
 from functools import wraps
 
 import pymongo.errors
@@ -69,6 +70,11 @@ db_type = os.environ.get('DATABASE', MONGO)
 MAX_CONNECT_RETRIES = 2
 
 logger = logging.getLogger(__name__)
+
+
+def _deprecated(old: str, new: str):
+    warnings.warn(f'db_connect.{old}() is deprecated; use {new}() instead.',
+                  DeprecationWarning, stacklevel=3)
 
 
 def setup_connection(db_nm: str):
@@ -163,8 +169,9 @@ def read_one(db_nm, clct_nm, filters={}, no_id=False):
 
 def fetch_one(db_nm, clct_nm, filters={}, no_id=False):
     """
-    Deprecated name for read_one: eliminate eventually!
+    Deprecated: use `read_one()`.
     """
+    _deprecated('fetch_one', 'read_one')
     return read_one(db_nm, clct_nm, filters=filters, no_id=no_id)
 
 
@@ -215,6 +222,10 @@ def delete(db_nm, clct_nm, filters={}):
 
 
 def del_one(db_nm, clct_nm, filters={}):
+    """
+    Deprecated: use `delete()`.
+    """
+    _deprecated('del_one', 'delete')
     return delete(db_nm, clct_nm, filters=filters)
 
 
@@ -229,8 +240,9 @@ def delete_many(db_nm, clct_nm, filters={}):
 
 def del_many(db_nm, clct_nm, filters={}):
     """
-    old name for delete_many
+    Deprecated: use `delete_many()`.
     """
+    _deprecated('del_many', 'delete_many')
     return delete_many(db_nm, clct_nm, filters=filters)
 
 
@@ -244,6 +256,10 @@ def delete_by_id(db_nm, clct_nm, _id: str):
 
 
 def del_by_id(db_nm, clct_nm, _id: str):
+    """
+    Deprecated: use `delete_by_id()`.
+    """
+    _deprecated('del_by_id', 'delete_by_id')
     return delete_by_id(db_nm, clct_nm, _id)
 
 
@@ -270,9 +286,12 @@ def read(
     )
 
 
-@needs_db
 def fetch_all(db_nm, clct_nm, sort=NO_SORT, sort_fld=None,
               no_id=False):
+    """
+    Deprecated: use `read()`.
+    """
+    _deprecated('fetch_all', 'read')
     return read(db_nm, clct_nm, sort=sort,
                 sort_fld=sort_fld, no_id=no_id)
 
@@ -334,6 +353,10 @@ def create(db_nm: str, clct_nm: str, doc: dict, with_date=False):
 
 
 def insert_doc(db_nm: str, clct_nm: str, doc: dict, with_date=False):
+    """
+    Deprecated: use `create()`.
+    """
+    _deprecated('insert_doc', 'create')
     return create(db_nm, clct_nm, doc, with_date=with_date)
 
 
@@ -347,7 +370,7 @@ def update_fld(db_nm, clct_nm, filters, fld_nm, fld_val):
     """
     This should only be used when we just want to update a single
     field.
-    To update more than one field in a doc, use `update_doc`.
+    To update more than one field in a doc, use `update`.
     """
     return database.update_fld(db_nm, clct_nm, filters,
                                fld_nm, fld_val)
@@ -358,7 +381,7 @@ def update_fld(db_nm, clct_nm, filters, fld_nm, fld_val):
 #     """
 #     This should only be used when we just want to update a single
 #     field in many records.
-#     To update more than one field in a doc, use `update_doc`.
+#     To update more than one field in a doc, use `update`.
 #     """
 #     collect = get_collect(db_nm, clct_nm)
 #     return collect.update_many(filters, {'$set': {fld_nm: fld_val}})
@@ -371,8 +394,9 @@ def update(db_nm, clct_nm, filters, update_dict, upsert=False):
 
 def update_doc(db_nm, clct_nm, filters, update_dict, upsert=False):
     """
-    The old name for update.
+    Deprecated: use `update()`.
     """
+    _deprecated('update_doc', 'update')
     return update(db_nm, clct_nm, filters, update_dict, upsert)
 
 
@@ -383,8 +407,9 @@ def upsert(db_nm, clct_nm, filters, update_dict):
 
 def upsert_doc(db_nm, clct_nm, filters, update_dict):
     """
-    The old name: replace when found.
+    Deprecated: use `upsert()`.
     """
+    _deprecated('upsert_doc', 'upsert')
     return upsert(db_nm, clct_nm, filters, update_dict)
 
 

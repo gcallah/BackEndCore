@@ -363,7 +363,7 @@ class MongoDB():
         """
         This should only be used when we just want to update a single
         field.
-        To update more than one field in a doc, use `update_doc`.
+        To update more than one field in a doc, use `update`.
         """
         collect = get_collect(db_nm, clct_nm)
         mongo_update_obj = collect.update_one(filters,
@@ -374,7 +374,7 @@ class MongoDB():
         """
         This should only be used when we just want to update a single
         field in many records.
-        To update more than one field in a doc, use `update_doc`.
+        To update more than one field in a doc, use `update`.
         """
         collect = get_collect(db_nm, clct_nm)
         mongo_update_obj = collect.update_many(filters,

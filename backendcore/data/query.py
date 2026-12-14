@@ -70,11 +70,11 @@ def list_to_dict_multi_key(primary_key, secondary_key, recs: list,
 
 
 def add(db_nm: str, collect_nm: str, rec: dict):
-    return dbc.insert_doc(db_nm, collect_nm, rec)
+    return dbc.create(db_nm, collect_nm, rec)
 
 
 def delete_by_code(db_nm: str, collect_nm: str, code: str, code_nm=CODE):
-    return dbc.del_one(db_nm, collect_nm, {code_nm: code})
+    return dbc.delete(db_nm, collect_nm, {code_nm: code})
 
 
 def regex_search(fld_nm: str, val: str, data: dict):

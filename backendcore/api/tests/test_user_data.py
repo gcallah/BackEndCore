@@ -45,7 +45,7 @@ def a_user_email():
     ep.signup(args[ep.EMAIL], args[ep.PASSWORD], args[ep.FIRST_NAME],
               args[ep.LAST_NAME], args.get(ep.ORG))
     yield args[ep.EMAIL]
-    usr.del_user(args[ep.EMAIL])
+    usr.delete(args[ep.EMAIL])
 
 
 another_user_email = a_user_email

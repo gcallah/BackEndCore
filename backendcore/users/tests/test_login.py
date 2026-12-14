@@ -55,5 +55,5 @@ def test_record_login(temp_user):
     email = temp_user[uqry.EMAIL]
     today = tfmt.get_today()
     login(email, uqry.TEST_PASSWORD)
-    user = uqry.fetch_user(email)
+    user = uqry.fetch_by_key(email)
     assert today in user[uqry.LOGINS]

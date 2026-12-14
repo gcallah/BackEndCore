@@ -43,7 +43,7 @@ key.</li>
 shared resources.</li>
 </ul>
 
-<p class="tests">Tests: 36 test functions in 4 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/users/tests"><code>backendcore/users/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 37 test functions in 4 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/users/tests"><code>backendcore/users/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="edit_groups">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/users/edit_groups.py">edit_groups.py</a></h3>
@@ -95,7 +95,7 @@ shared resources.</li>
 <dd>User IDs must be unique in our db, so we can fetch a unique record based on just user_id.
 </dd>
 <dt><span class="kind">def</span> <code>fetch_user(user_id)</code></dt>
-<dd>Deprecated; use fetch_by_key.
+<dd>Deprecated: use `fetch_by_key()`.
 </dd>
 <dt><span class="kind">def</span> <code>create_user(email, firstname, lastname, passwd, salt, org, auth_key)</code></dt>
 <dd>Creates a new user. If the user email exists, raise ValueError. Otherwise, return the new user's id. We hash the password here.
@@ -104,13 +104,13 @@ shared resources.</li>
 <dd>Deletes a user. If the user user_id doesn't exist, raise ValueError. Otherwise, return SUCCESS
 </dd>
 <dt><span class="kind">def</span> <code>del_user(user_id)</code></dt>
-<dd>Deprecated: use `delete()`
+<dd>Deprecated: use `delete()`.
 </dd>
 <dt><span class="kind">def</span> <code>exists(user_id)</code></dt>
 <dd>Is this id already in the user DB? Returns True is so, else False.
 </dd>
 <dt><span class="kind">def</span> <code>user_exists(user_id)</code></dt>
-<dd>Deprecated: use `exists` instead.
+<dd>Deprecated: use `exists()`.
 </dd>
 <dt><span class="kind">def</span> <code>get_users_edit_grp(user_id)</code></dt>
 <dd>

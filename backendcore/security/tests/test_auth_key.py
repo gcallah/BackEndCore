@@ -69,7 +69,7 @@ def test_set_auth_key(temp_user):
     email = temp_user.get(uqry.EMAIL)
     original_key = temp_user.get(uqry.KEY)
     akey.set_auth_key(email)
-    user = uqry.fetch_user(email)
+    user = uqry.fetch_by_key(email)
     assert isinstance(user.get(uqry.KEY), str)
     assert user.get(uqry.KEY) != original_key
     if is_cicd_env():
@@ -87,7 +87,7 @@ def test_is_valid_key(temp_user):
     """
     email = temp_user[uqry.EMAIL]
     akey.set_auth_key(email)
-    user = uqry.fetch_user(email)
+    user = uqry.fetch_by_key(email)
     with mock.patch(NOW) as mock_now:
         mock_now.return_value = time_that_should_be_ok(get_issue_time(user))
         assert akey.is_valid_key(email, user[uqry.KEY])
@@ -110,7 +110,7 @@ def test_is_expired_key(temp_user):
     with mock.patch(NOW) as mock_now:
         mock_now.return_value = time_that_should_not_be_ok(
                                     get_issue_time(temp_user))
-        user = uqry.fetch_user(email)
+        user = uqry.fetch_by_key(email)
         assert not akey.is_valid_key(email, user[uqry.KEY])
 
 
@@ -122,7 +122,7 @@ def test_update_key(temp_user):
     TEST_KEY = '55b748d1-0162-486d-90ab-0d6cd84b4201'
     email = temp_user.get(uqry.EMAIL)
     akey.update_key(email, TEST_KEY)
-    updated_user = uqry.fetch_user(email)
+    updated_user = uqry.fetch_by_key(email)
     assert updated_user.get(uqry.KEY) == TEST_KEY
 
 
@@ -155,7 +155,7 @@ def test_key_expiry_uses_utc(elapsed, expired):
     time, making keys look 4-5 hours older than they were.
     """
     user = {uqry.ISSUE_TIME: KEY_ISSUED.isoformat() + 'Z'}
-    with mock.patch.object(uqry, 'fetch_user', autospec=True,
+    with mock.patch.object(uqry, 'fetch_by_key', autospec=True,
                            return_value=user), \
          mock.patch('backendcore.data.db_connect.time_str_from_rec',
                     autospec=True, side_effect=lambda rec: rec), \

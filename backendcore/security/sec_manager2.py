@@ -398,7 +398,7 @@ def fetch_all() -> None:
     Gets all the security protocols from the db and puts them in protocols
     """
     if len(protocols) < 1:
-        data_list = dbc.fetch_all(SEC_DB, SEC_COLLECT, no_id=True)
+        data_list = dbc.read(SEC_DB, SEC_COLLECT, no_id=True)
         for protocol_json in data_list:
             add(protocol_from_json(protocol_json))
 
@@ -416,7 +416,7 @@ def refresh_all() -> bool:
 def add_to_db(protocol):
     ret = None
     try:
-        ret = dbc.insert_doc(SEC_DB, SEC_COLLECT, protocol.to_json())
+        ret = dbc.create(SEC_DB, SEC_COLLECT, protocol.to_json())
     except Exception:
         logger.exception('Could not add security protocol to the DB.')
     return ret

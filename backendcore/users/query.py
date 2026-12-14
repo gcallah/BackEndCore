@@ -5,6 +5,7 @@ We should not assume that is true forever!
 Thus, we should cut over from calling the ID
 field `email` to calling it `user_id`.
 """
+import warnings
 from functools import wraps
 
 from backendcore.common.clients import get_client_db
@@ -72,13 +73,16 @@ def fetch_by_key(user_id: str):
     User IDs must be unique in our db, so we can fetch a unique
     record based on just user_id.
     """
-    return dbc.fetch_one(db_name, USER_COLLECT, filters={EMAIL: user_id})
+    return dbc.read_one(db_name, USER_COLLECT, filters={EMAIL: user_id})
 
 
 def fetch_user(user_id: str):
     """
-    Deprecated; use fetch_by_key.
+    Deprecated: use `fetch_by_key()`.
     """
+    warnings.warn('users.query.fetch_user() is deprecated; '
+                  'use fetch_by_key() instead.',
+                  DeprecationWarning, stacklevel=2)
     return fetch_by_key(user_id)
 
 
@@ -96,20 +100,20 @@ def create_user(email: str, firstname: str, lastname: str,
         raise ValueError(f'{email=} already exists in userDB')
     else:
         hashed_pw = hash_str_and_salt(passwd, salt)
-        return dbc.insert_doc(db_name, USER_COLLECT,
-                              {EMAIL: email,
-                               FIRST_NAME: firstname,
-                               LAST_NAME: lastname,
-                               PASSWORD: hashed_pw,
-                               SALT: salt,
-                               ORG: org,
-                               KEY: auth_key,
-                               LOGINS: [tfmt.get_today()],
-                               RPT_RECIPS: [],
-                               ISSUE_TIME: tfmt.get_today(),
-                               PW_RES_TOK: '',
-                               PW_RES_TOK_ISS_TIME: '',
-                               PW_RES_SALT: ''})
+        return dbc.create(db_name, USER_COLLECT,
+                          {EMAIL: email,
+                           FIRST_NAME: firstname,
+                           LAST_NAME: lastname,
+                           PASSWORD: hashed_pw,
+                           SALT: salt,
+                           ORG: org,
+                           KEY: auth_key,
+                           LOGINS: [tfmt.get_today()],
+                           RPT_RECIPS: [],
+                           ISSUE_TIME: tfmt.get_today(),
+                           PW_RES_TOK: '',
+                           PW_RES_TOK_ISS_TIME: '',
+                           PW_RES_SALT: ''})
 
 
 @needs_db_name
@@ -128,8 +132,11 @@ def delete(user_id: str):
 
 def del_user(user_id: str):
     """
-    Deprecated: use `delete()`
+    Deprecated: use `delete()`.
     """
+    warnings.warn('users.query.del_user() is deprecated; '
+                  'use delete() instead.',
+                  DeprecationWarning, stacklevel=2)
     return delete(user_id)
 
 
@@ -138,19 +145,22 @@ def exists(user_id: str):
     Is this id already in the user DB?
     Returns True is so, else False.
     """
-    return fetch_user(user_id) is not None
+    return fetch_by_key(user_id) is not None
 
 
 def user_exists(user_id: str):
     """
-    Deprecated: use `exists` instead.
+    Deprecated: use `exists()`.
     """
+    warnings.warn('users.query.user_exists() is deprecated; '
+                  'use exists() instead.',
+                  DeprecationWarning, stacklevel=2)
     return exists(user_id)
 
 
 def get_users_edit_grp(user_id: str):
     edit_grp = None
-    user = fetch_user(user_id)
+    user = fetch_by_key(user_id)
     if user:
         edit_grp = user.get(EDIT_GRP_FLD, None)
     return edit_grp
@@ -200,7 +210,7 @@ def add_rpt_recip(user_id: str, rec_email: str):
         raise TypeError(f'Recipient email must be a str; {rec_email=}')
     if not vld.is_valid_email(rec_email):
         raise ValueError(f'Invalid recipient email: {rec_email=}')
-    user = fetch_user(user_id)
+    user = fetch_by_key(user_id)
     if user:
         if RPT_RECIPS not in user:
             user[RPT_RECIPS] = []
@@ -236,7 +246,7 @@ def get_rpt_recips(user_id: str):
     """
     Lists report recipients for a user.
     """
-    user = fetch_user(user_id)
+    user = fetch_by_key(user_id)
     if user:
         if RPT_RECIPS not in user:
             user[RPT_RECIPS] = []
@@ -275,7 +285,7 @@ def update_pw(user_id, salt, hashed_pw):
 
 
 def get_auth_key(user_id):
-    user = fetch_user(user_id)
+    user = fetch_by_key(user_id)
     if user:
         return user.get(KEY, None)
     else:
@@ -287,8 +297,8 @@ def fetch_by_auth_key(key: str) -> dict:
     """
     Fetch a user by their authorization key.
     """
-    return dbc.fetch_one(db_name, USER_COLLECT,
-                         filters={KEY: key})
+    return dbc.read_one(db_name, USER_COLLECT,
+                        filters={KEY: key})
 
 
 def fetch_id_by_auth_key(key: str) -> str:

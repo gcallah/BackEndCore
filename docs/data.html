@@ -65,7 +65,7 @@ calling nested <code>to_json()</code> methods and lifting
 </ul>
 <p>See also <a href="databases.html">data/databases</a> for the drivers.</p>
 
-<p class="tests">Tests: 134 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 135 test functions in 7 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/data/tests"><code>backendcore/data/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="caching">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/data/caching.py">caching.py</a></h3>
@@ -139,7 +139,7 @@ calling nested <code>to_json()</code> methods and lifting
 <dd>Fetch one record that meets filters.
 </dd>
 <dt><span class="kind">def</span> <code>fetch_one(db_nm, clct_nm, filters, no_id)</code></dt>
-<dd>Deprecated name for read_one: eliminate eventually!
+<dd>Deprecated: use `read_one()`.
 </dd>
 <dt><span class="kind">def</span> <code>create_id_filter(_id)</code></dt>
 <dd>
@@ -157,25 +157,25 @@ calling nested <code>to_json()</code> methods and lifting
 <dd>Delete one record that meets filters.
 </dd>
 <dt><span class="kind">def</span> <code>del_one(db_nm, clct_nm, filters)</code></dt>
-<dd>
+<dd>Deprecated: use `delete()`.
 </dd>
 <dt><span class="kind">def</span> <code>delete_many(db_nm, clct_nm, filters)</code></dt>
 <dd>Delete many records that meet filters.
 </dd>
 <dt><span class="kind">def</span> <code>del_many(db_nm, clct_nm, filters)</code></dt>
-<dd>old name for delete_many
+<dd>Deprecated: use `delete_many()`.
 </dd>
 <dt><span class="kind">def</span> <code>delete_by_id(db_nm, clct_nm, _id)</code></dt>
 <dd>Delete one record identified by id. We convert the passed in string to an ID for our user.
 </dd>
 <dt><span class="kind">def</span> <code>del_by_id(db_nm, clct_nm, _id)</code></dt>
-<dd>
+<dd>Deprecated: use `delete_by_id()`.
 </dd>
 <dt><span class="kind">def</span> <code>read(db_nm, clct_nm, sort, sort_fld, no_id, limit, filters)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>fetch_all(db_nm, clct_nm, sort, sort_fld, no_id)</code></dt>
-<dd>
+<dd>Deprecated: use `read()`.
 </dd>
 <dt><span class="kind">def</span> <code>select_cursor(db_nm, clct_nm, filters, sort, sort_fld, proj, limit)</code></dt>
 <dd>A select that directly returns the db cursor.
@@ -190,25 +190,25 @@ calling nested <code>to_json()</code> methods and lifting
 <dd>Returns the str() of the inserted ID, or None on failure. `with_date=True` adds the current date to any inserted doc.
 </dd>
 <dt><span class="kind">def</span> <code>insert_doc(db_nm, clct_nm, doc, with_date)</code></dt>
-<dd>
+<dd>Deprecated: use `create()`.
 </dd>
 <dt><span class="kind">def</span> <code>add_fld_to_all(db_nm, clct_nm, new_fld, value)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>update_fld(db_nm, clct_nm, filters, fld_nm, fld_val)</code></dt>
-<dd>This should only be used when we just want to update a single field. To update more than one field in a doc, use `update_doc`.
+<dd>This should only be used when we just want to update a single field. To update more than one field in a doc, use `update`.
 </dd>
 <dt><span class="kind">def</span> <code>update(db_nm, clct_nm, filters, update_dict, upsert)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>update_doc(db_nm, clct_nm, filters, update_dict, upsert)</code></dt>
-<dd>The old name for update.
+<dd>Deprecated: use `update()`.
 </dd>
 <dt><span class="kind">def</span> <code>upsert(db_nm, clct_nm, filters, update_dict)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>upsert_doc(db_nm, clct_nm, filters, update_dict)</code></dt>
-<dd>The old name: replace when found.
+<dd>Deprecated: use `upsert()`.
 </dd>
 <dt><span class="kind">def</span> <code>update_success(update_obj)</code></dt>
 <dd>

@@ -54,7 +54,7 @@ def is_key_expired(user_id, key):
     """
     Returns True if the key has expired.
     """
-    user = uqry.fetch_user(user_id)
+    user = uqry.fetch_by_key(user_id)
     if user:
         issue_dt = naive_dt_from_db(time_rec=user.get(uqry.ISSUE_TIME))
         now = utl.now()

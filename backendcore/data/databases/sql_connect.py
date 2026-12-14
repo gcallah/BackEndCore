@@ -445,7 +445,7 @@ class SqlDB():
         """
         This should only be used when we just want to update a single
         field.
-        To update more than one field in a doc, use `update_doc`.
+        To update more than one field in a doc, use `update`.
         """
         return self.update(db_nm, clct_nm, filters=filters,
                            update_dict={fld_nm: fld_val})
