@@ -48,7 +48,7 @@ start.</p>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
 <tr><td>GET, DELETE</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists, or deletes one (auth key required).</td></tr>
-<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Emails a contact request to the address in <code>SALES_EMAIL</code>.</td></tr>
+<tr><td>POST</td><td><code>/UserData/contact</code></td><td>Stores a contact request and emails it to the address in <code>SALES_EMAIL</code>.</td></tr>
 <tr><td>GET</td><td><code>/UserData/contact/form</code></td><td>Describes the contact form.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/retrieve/&lt;protocol&gt;</code></td><td>Fetches a security protocol as JSON.</td></tr>
 <tr><td>GET</td><td><code>/SecurityManager/isPermitted/&lt;protocol&gt;/&lt;action&gt;/&lt;user&gt;</code></td><td>Asks whether a user may perform an action under a protocol.</td></tr>
@@ -172,9 +172,12 @@ without SendGrid.</li>
 email. <code>MAIL_METHOD</code> chooses <code>api</code> or <code>smtp</code>,
 and the link points at <code>FRONTEND_BASE_URL</code>.</li>
 <li><strong>contact.py</strong> and <strong>contact_form.py</strong>: the
-contact form. It emails each request to <code>SALES_EMAIL</code>, and skips
-the send with a logged warning if that isn't set. Storing requests in the
-database (<code>add_contact_to_db</code>) is still a stub.</li>
+contact form. Each request is first stored in the client's database
+(collection <code>contact_requests</code>: email, subject, message, project
+and a UTC <code>received</code> time; <code>fetch_contacts()</code> reads them
+back), then emailed to <code>SALES_EMAIL</code>. A failed store is logged and
+the email still goes; with no <code>SALES_EMAIL</code> the send is skipped
+with a logged warning.</li>
 <li><strong>user_email.py</strong>: normalizes email addresses, since they're
 treated as case-insensitive.</li>
 </ul>

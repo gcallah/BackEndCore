@@ -39,14 +39,17 @@ without SendGrid.</li>
 email. <code>MAIL_METHOD</code> chooses <code>api</code> or <code>smtp</code>,
 and the link points at <code>FRONTEND_BASE_URL</code>.</li>
 <li><strong>contact.py</strong> and <strong>contact_form.py</strong>: the
-contact form. It emails each request to <code>SALES_EMAIL</code>, and skips
-the send with a logged warning if that isn't set. Storing requests in the
-database (<code>add_contact_to_db</code>) is still a stub.</li>
+contact form. Each request is first stored in the client's database
+(collection <code>contact_requests</code>: email, subject, message, project
+and a UTC <code>received</code> time; <code>fetch_contacts()</code> reads them
+back), then emailed to <code>SALES_EMAIL</code>. A failed store is logged and
+the email still goes; with no <code>SALES_EMAIL</code> the send is skipped
+with a logged warning.</li>
 <li><strong>user_email.py</strong>: normalizes email addresses, since they're
 treated as case-insensitive.</li>
 </ul>
 
-<p class="tests">Tests: 17 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 22 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_send">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/api_send.py">api_send.py</a></h3>
@@ -64,15 +67,19 @@ treated as case-insensitive.</li>
 </section>
 <section class="module" id="contact">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/contact.py">contact.py</a></h3>
+<p class="moddoc">The contact form: store each request, then email it to sales.</p>
 <dl>
 <dt><span class="kind">def</span> <code>add_contact_to_db(email, subject, message, project)</code></dt>
-<dd>Logs the fact that someone reached out to sales.
+<dd>Stores a contact request in the client's database. Returns the new record's id, or None if this client has no database.
+</dd>
+<dt><span class="kind">def</span> <code>fetch_contacts()</code></dt>
+<dd>All stored contact requests (empty if this client has no database).
 </dd>
 <dt><span class="kind">def</span> <code>send_contact_email(email, subject, message, project)</code></dt>
-<dd>Sends the information provided by the sender to the backend client's sales email.
+<dd>Sends the information provided by the sender to the backend client's sales email. Returns SendGrid's status code, or None if nothing was sent.
 </dd>
 <dt><span class="kind">def</span> <code>process_contact_form(email, subject, message, project)</code></dt>
-<dd>Creates an entry in the database for the contact request, then sends an email to the designated client's mailing address. Email, subject and message fields are mandatory, whereas project is optional.
+<dd>Stores the contact request, then emails it to the client's sales address. Storing comes first, so a failed email doesn't lose the request; a failed store is logged and the email is still sent. Email, subject and message fields are mandatory, whereas project is optional.
 </dd>
 </dl>
 </section>

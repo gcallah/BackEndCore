@@ -1,32 +1,70 @@
+"""
+The contact form: store each request, then email it to sales.
+"""
 import logging
-from typing import NoReturn
+from typing import Optional
 
-from backendcore.common.clients import get_sales_email
+import backendcore.common.time_fmts as tfmt
+import backendcore.data.db_connect as dbc
+from backendcore.common.clients import get_client_db, get_sales_email
 
 from backendcore.emailer.api_send import send_mail
 
 logger = logging.getLogger(__name__)
+
+CONTACT_COLLECT = 'contact_requests'
+
+# Fields of a stored contact request:
+EMAIL = 'email'
+SUBJECT = 'subject'
+MESSAGE = 'message'
+PROJECT = 'project'
+RECEIVED = 'received'  # naive UTC datetime
 
 
 def add_contact_to_db(email: str,
                       subject: str,
                       message: str,
                       project: str = None,
-                      ) -> NoReturn:
+                      ) -> Optional[str]:
     """
-    Logs the fact that someone reached out to sales.
+    Stores a contact request in the client's database.
+    Returns the new record's id, or None if this client has no database.
     """
-    return False
+    db_nm = get_client_db()
+    if not db_nm:
+        logger.warning('This client has no database: contact request %r '
+                       'was not stored.', subject)
+        return None
+    return dbc.create(db_nm, CONTACT_COLLECT, {
+        EMAIL: email,
+        SUBJECT: subject,
+        MESSAGE: message,
+        # The SQL driver can't infer a column type from None.
+        PROJECT: project or '',
+        RECEIVED: tfmt.now(),
+    })
+
+
+def fetch_contacts() -> list:
+    """
+    All stored contact requests (empty if this client has no database).
+    """
+    db_nm = get_client_db()
+    if not db_nm:
+        return []
+    return dbc.read(db_nm, CONTACT_COLLECT, no_id=True)
 
 
 def send_contact_email(email: str,
                        subject: str,
                        message: str,
                        project: str = None,
-                       ) -> NoReturn:
+                       ):
     """
     Sends the information provided by the sender to the backend client's
-    sales email.
+    sales email. Returns SendGrid's status code, or None if nothing was
+    sent.
     """
     to_email = get_sales_email()
     if not to_email:
@@ -44,10 +82,11 @@ def process_contact_form(email: str,
                          subject: str,
                          message: str,
                          project: str = None,
-                         ) -> NoReturn:
+                         ) -> None:
     """
-    Creates an entry in the database for the contact request, then sends an
-    email to the designated client's mailing address.
+    Stores the contact request, then emails it to the client's sales
+    address. Storing comes first, so a failed email doesn't lose the
+    request; a failed store is logged and the email is still sent.
     Email, subject and message fields are mandatory, whereas project is
     optional.
     """
@@ -57,5 +96,8 @@ def process_contact_form(email: str,
         raise ValueError("No subject provided.")
     elif not message:
         raise ValueError("No message provided.")
+    try:
+        add_contact_to_db(email, subject, message, project)
+    except Exception:
+        logger.exception('Could not store contact request %r.', subject)
     send_contact_email(email, subject, message, project)
-    add_contact_to_db(email, subject, message, project)
