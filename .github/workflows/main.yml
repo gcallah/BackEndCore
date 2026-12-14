@@ -24,6 +24,17 @@ jobs:
     runs-on: ubuntu-latest
     environment: pa-deploy
 
+    # Run the whole suite once per supported database.
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [MongoDB, sqlite_mem]
+
+    name: tests (${{ matrix.database }})
+
+    env:
+      DATABASE: ${{ matrix.database }}
+
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
@@ -32,6 +43,7 @@ jobs:
           python-version: '3.10'
 
       - name: Install MongoDB
+        if: matrix.database == 'MongoDB'
         uses: supercharge/mongodb-github-action@1.8.0
 
       - name: Install necessary packages.
