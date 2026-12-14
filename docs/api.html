@@ -77,16 +77,12 @@ parsing and reading the auth key from headers) that every namespace shares.</p>
 ./all_local.sh      # local MongoDB
 DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 
-<p class="tests">Tests: 85 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 91 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="__init__">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>
 <p class="moddoc">Aggregate all of the api namespaces.</p>
-<dl>
-<dt><span class="kind">def</span> <code>get_api_obj()</code></dt>
-<dd>
-</dd>
-</dl>
+<p class="empty">Constants only.</p>
 </section>
 <section class="module" id="common">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/common.py">common.py</a></h3>
@@ -108,7 +104,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dd>Gets the auth key from the request's header.
 </dd>
 <dt><span class="kind">def</span> <code>get_auth_key_and_user(request)</code></dt>
-<dd>
+<dd>Returns (auth_key, user_id): the auth key from the headers, and the user named in the JSON body (user_id, else email), else the key's owner. Either may be None; a missing body or key is not an error. A user named in the body is only a claim: check it against the key (sec_manager.is_permitted() does).
 </dd>
 <dt><span class="kind">def</span> <code>signup_requires_phone()</code></dt>
 <dd>Checks if the current server requires a phone number for signup

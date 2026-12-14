@@ -80,17 +80,30 @@ def get_auth_key_from_request(request) -> str:
     return auth_key
 
 
+def _json_body(request) -> dict:
+    """
+    The request's JSON body as a dict; {} if it has none (or not JSON).
+    """
+    get_json = getattr(request, 'get_json', None)
+    body = (get_json(silent=True) if get_json
+            else getattr(request, 'json', None))
+    return body if isinstance(body, dict) else {}
+
+
 def get_auth_key_and_user(request):
-    user_id = None
-    if hasattr(request, 'json'):
-        jdata = request.json
-        auth_key = get_auth_key_from_request(request)
-        user_id = jdata.get(USER_ID, None)
-        if not user_id:
-            user_id = jdata.get(EMAIL, None)
-    if not user_id:
+    """
+    Returns (auth_key, user_id): the auth key from the headers, and the
+    user named in the JSON body (user_id, else email), else the key's
+    owner. Either may be None; a missing body or key is not an error.
+    A user named in the body is only a claim: check it against the key
+    (sec_manager.is_permitted() does).
+    """
+    auth_key = get_auth_key_from_request(request)
+    body = _json_body(request)
+    user_id = body.get(USER_ID) or body.get(EMAIL)
+    if not user_id and auth_key:
         user_id = uqry.fetch_id_by_auth_key(auth_key)
-    return (auth_key, user_id)
+    return auth_key, user_id or None
 
 
 REQ_EMAIL = 'REQ_EMAIL'

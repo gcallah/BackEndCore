@@ -247,14 +247,8 @@ class IsValidKey(Resource):
         If the headers contain a valid key, responds with 200-OK;
         401-unauthorized otherwise.
         """
-        auth_key = acmn.get_auth_key_from_request(request)
-        if auth_key is None:
-            raise wz.Unauthorized('Auth key missing from headers.')
-        valid = ak.is_valid_key_only(auth_key)
-        if not valid:
-            raise wz.Unauthorized('Invalid or expired auth key.')
-        else:
-            return {AUTH_KEY: 'valid'}
+        acmn.require_caller(request)  # 401 if missing, unknown, expired
+        return {AUTH_KEY: 'valid'}
 
 
 @api.route(f'/<{USER_ID}>')

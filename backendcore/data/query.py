@@ -8,7 +8,7 @@ from copy import deepcopy
 
 import backendcore.data.db_connect as dbc
 
-from backendcore.common.constants import (
+from backendcore.common.constants import (  # noqa: F401 (CODE re-exported)
     CODE,
     NAME,
 )
@@ -71,10 +71,6 @@ def list_to_dict_multi_key(primary_key, secondary_key, recs: list,
 
 def add(db_nm: str, collect_nm: str, rec: dict):
     return dbc.create(db_nm, collect_nm, rec)
-
-
-def delete_by_code(db_nm: str, collect_nm: str, code: str, code_nm=CODE):
-    return dbc.delete(db_nm, collect_nm, {code_nm: code})
 
 
 def regex_search(fld_nm: str, val: str, data: dict):

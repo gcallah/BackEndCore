@@ -43,13 +43,6 @@ def set_auth_key(email: str):
     return key
 
 
-def exists_user_with_key(key):
-    """
-    Returns true if user with the given key exists.
-    """
-    return uqry.fetch_by_auth_key(key) is not None
-
-
 def is_key_expired(user_id, key):
     """
     Returns True if the key has expired.
@@ -79,17 +72,6 @@ def fetch_user_id_by_key(auth_key):
     if not user:
         return None
     return uqry.get_user_id(user)
-
-
-def is_valid_key_only(auth_key):
-    """
-    Temporary function until the frontend sends back user_id with login.
-    Messy
-    """
-    user_id = fetch_user_id_by_key(auth_key)
-    if not user_id:
-        return False
-    return not is_key_expired(user_id, auth_key)
 
 
 def create_auth_key_hdr(auth_key):

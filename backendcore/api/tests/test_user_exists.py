@@ -91,3 +91,17 @@ def test_valid_key_does_not_echo_key():
     resp = TEST_CLIENT.get(ep.VALID_KEY_W_NS, headers={AUTH: bad_key})
     assert resp.status_code == UNAUTHORIZED
     assert bad_key not in resp.get_data(as_text=True)
+
+
+def test_valid_key_expired(user):
+    _, key = user
+    with patch('backendcore.security.auth_key.is_key_expired',
+               autospec=True, return_value=True):
+        resp = TEST_CLIENT.get(ep.VALID_KEY_W_NS, headers={AUTH: key})
+    assert resp.status_code == UNAUTHORIZED
+
+
+def test_valid_key_good(user):
+    _, key = user
+    resp = TEST_CLIENT.get(ep.VALID_KEY_W_NS, headers={AUTH: key})
+    assert resp.status_code == OK

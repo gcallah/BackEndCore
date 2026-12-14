@@ -99,9 +99,6 @@ helpers.</li>
 <dt><span class="kind">def</span> <code>set_auth_key(email)</code></dt>
 <dd>Generates a new API user auth key and saves it to the user.
 </dd>
-<dt><span class="kind">def</span> <code>exists_user_with_key(key)</code></dt>
-<dd>Returns true if user with the given key exists.
-</dd>
 <dt><span class="kind">def</span> <code>is_key_expired(user_id, key)</code></dt>
 <dd>Returns True if the key has expired.
 </dd>
@@ -110,9 +107,6 @@ helpers.</li>
 </dd>
 <dt><span class="kind">def</span> <code>fetch_user_id_by_key(auth_key)</code></dt>
 <dd>
-</dd>
-<dt><span class="kind">def</span> <code>is_valid_key_only(auth_key)</code></dt>
-<dd>Temporary function until the frontend sends back user_id with login. Messy
 </dd>
 <dt><span class="kind">def</span> <code>create_auth_key_hdr(auth_key)</code></dt>
 <dd>

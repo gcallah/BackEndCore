@@ -33,7 +33,3 @@ api = Api(
 api.add_namespace(sec_manager_api)
 api.add_namespace(text_api)
 api.add_namespace(user_data_api)
-
-
-def get_api_obj():
-    return api

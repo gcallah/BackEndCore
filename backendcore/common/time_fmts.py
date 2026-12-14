@@ -418,18 +418,6 @@ def aware_time_to_naive_time(t: dt.datetime):
     return tc
 
 
-def tz_convert(t: dt.datetime, tz=pytz.utc):
-    '''
-    Convert a timestamp to the target timezone.
-    If the timestamp is naive, the timezone is set to the target timezone.
-    '''
-    if not t.tzinfo:
-        tc = t.replace(tzinfo=tz)
-    else:
-        tc = t.astimezone(tz)
-    return tc
-
-
 def iso_time_from_js_time(js_time: str):
     """
     Javascript uses a 'Z' where ISO uses '+00:00'.
