@@ -50,7 +50,7 @@ with a logged warning.</li>
 treated as case-insensitive.</li>
 </ul>
 
-<p class="tests">Tests: 24 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 26 test functions in 5 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/emailer/tests"><code>backendcore/emailer/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_send">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/emailer/api_send.py">api_send.py</a></h3>
@@ -105,6 +105,9 @@ treated as case-insensitive.</li>
 <dt><span class="kind">def</span> <code>get_test_url()</code></dt>
 <dd>A patch location
 </dd>
+<dt><span class="kind">def</span> <code>test_url_allowed()</code></dt>
+<dd>May reset links point at TEST_FRONTEND_URL? Only if this deployment sets ALLOW_TEST_RESET_URL=1 (read at each call). Off by default.
+</dd>
 <dt><span class="kind">def</span> <code>is_valid_mail_method(method)</code></dt>
 <dd>
 </dd>
@@ -112,7 +115,7 @@ treated as case-insensitive.</li>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>set_base_url(testing_env)</code></dt>
-<dd>
+<dd>The reset page's URL. `testing_env` asks for the test front end; it is ignored (with a warning) unless test_url_allowed().
 </dd>
 <dt><span class="kind">def</span> <code>send_email(user_email, message, method)</code></dt>
 <dd>

@@ -47,7 +47,7 @@ start.</p>
 <tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
 <tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key. 400 without email or password; 409 if the user exists.</td></tr>
 <tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
-<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link.</td></tr>
+<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token. 406 for a blank password or a bad or expired token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
 <tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists.</td></tr>
@@ -77,7 +77,7 @@ parsing and reading the auth key from headers) that every namespace shares.</p>
 ./all_local.sh      # local MongoDB
 DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 
-<p class="tests">Tests: 73 test functions in 8 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 75 test functions in 9 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="__init__">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>

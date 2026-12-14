@@ -49,7 +49,8 @@ tokens.</li>
 <li><strong>constants.py</strong>, <strong>names.py</strong>,
 <strong>urls.py</strong>: shared names. <code>OUR_NAME</code>,
 <code>FRONTEND_BASE_URL</code> and <code>TEST_FRONTEND_URL</code> can be
-overridden from the environment.</li>
+overridden from the environment. Reset links go to the test front end only
+on servers that set <code>ALLOW_TEST_RESET_URL=1</code>.</li>
 </ul>
 
 <p class="tests">Tests: 81 test functions in 4 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/common/tests"><code>backendcore/common/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>

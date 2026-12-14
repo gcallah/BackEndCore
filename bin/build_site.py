@@ -44,7 +44,7 @@ start.</p>
 <tr><td>GET</td><td><code>/Endpoints/map</code></td><td>Maps friendly names to endpoint URLs for front ends.</td></tr>
 <tr><td>POST</td><td><code>/UserData/signup</code></td><td>Creates a user and returns an auth key. 400 without email or password; 409 if the user exists.</td></tr>
 <tr><td>POST</td><td><code>/UserData/login</code></td><td>Logs in and returns an auth key.</td></tr>
-<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link.</td></tr>
+<tr><td>GET</td><td><code>/UserData/pw_reset_token/&lt;email&gt;</code></td><td>Emails a password-reset link. <code>?test=1</code> asks for a link to the test front end; it is ignored unless the server sets <code>ALLOW_TEST_RESET_URL=1</code>.</td></tr>
 <tr><td>PATCH</td><td><code>/UserData/reset_pw</code></td><td>Resets a password with a valid token. 406 for a blank password or a bad or expired token.</td></tr>
 <tr><td>GET</td><td><code>/UserData/valid_key</code></td><td>Returns 200 if the auth-key header is valid, 401 otherwise.</td></tr>
 <tr><td>GET</td><td><code>/UserData/&lt;user_id&gt;</code></td><td>Checks whether a user exists.</td></tr>
@@ -96,7 +96,8 @@ tokens.</li>
 <li><strong>constants.py</strong>, <strong>names.py</strong>,
 <strong>urls.py</strong>: shared names. <code>OUR_NAME</code>,
 <code>FRONTEND_BASE_URL</code> and <code>TEST_FRONTEND_URL</code> can be
-overridden from the environment.</li>
+overridden from the environment. Reset links go to the test front end only
+on servers that set <code>ALLOW_TEST_RESET_URL=1</code>.</li>
 </ul>
 """),
     ('data', 'data', 'data — database access and caching',

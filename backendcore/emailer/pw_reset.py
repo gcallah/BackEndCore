@@ -4,6 +4,7 @@ Code to send a password reset email.
 
 import logging
 import os
+from urllib.parse import urlencode
 
 import backendcore.common.names as cnm
 import backendcore.common.urls as urls
@@ -28,6 +29,10 @@ BASE_URL = f'{urls.FRONTEND_BASE_URL}'
 TEST_URL = f'{urls.TEST_FRONTEND_URL}'
 PW_RES_SUBJ = f'Reset Your {cnm.OUR_NAME} password'
 
+# The test front end may receive reset links only when the server
+# allows it: never let a caller send a real user's link elsewhere.
+ALLOW_TEST_RESET_URL = 'ALLOW_TEST_RESET_URL'
+
 ID_PARAM_NAME = 'id'
 TOKEN_PARAM_NAME = 'pwResetToken'
 
@@ -46,6 +51,14 @@ def get_test_url():
     return TEST_URL
 
 
+def test_url_allowed() -> bool:
+    """
+    May reset links point at TEST_FRONTEND_URL? Only if this deployment
+    sets ALLOW_TEST_RESET_URL=1 (read at each call). Off by default.
+    """
+    return os.environ.get(ALLOW_TEST_RESET_URL, '').strip() == '1'
+
+
 def is_valid_mail_method(method):
     return method in VALID_MAIL_METHODS
 
@@ -57,6 +70,14 @@ def check_for_slash(base_url):
 
 
 def set_base_url(testing_env):
+    """
+    The reset page's URL. `testing_env` asks for the test front end; it
+    is ignored (with a warning) unless test_url_allowed().
+    """
+    if testing_env and not test_url_allowed():
+        logger.warning('Test reset URL requested but %s is not set: '
+                       'using the normal front end.', ALLOW_TEST_RESET_URL)
+        testing_env = False
     if testing_env:
         base_url = get_test_url()
     else:
@@ -122,6 +143,8 @@ def send_pw_reset(
     if not is_valid_mail_method(method):
         raise ValueError(f'Bad mail method: {method}')
     tok_ttl_minutes = tok_ttl_seconds // 60
-    params = f'{ID_PARAM_NAME}={user_email}&{TOKEN_PARAM_NAME}={reset_tok}'
+    # Encoded, so an address with '+' or '&' can't break or add params.
+    params = urlencode({ID_PARAM_NAME: user_email,
+                        TOKEN_PARAM_NAME: reset_tok})
     message = get_message(base_url, params, tok_ttl_minutes)
     return send_email(user_email, message, method)

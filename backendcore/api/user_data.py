@@ -167,7 +167,8 @@ class ReqPwReset(Resource):
     @api.response(HTTPStatus.INTERNAL_SERVER_ERROR.value,
                   'Reset email could not be sent')
     @api.doc(params={TEST_ENV:
-                     'In a testing environment. (OPTIONAL; default: false)'})
+                     'Link to the test front end: 1 or true. Honoured only '
+                     'on servers with ALLOW_TEST_RESET_URL=1. (OPTIONAL)'})
     def get(self, email):
         """
         Sends password reset link to user.
@@ -178,9 +179,9 @@ class ReqPwReset(Resource):
         if not tok:
             raise wz.NotAcceptable(f"Can't create password reset: {email=}")
         seconds = secset.get_pw_reset_ttl_seconds()
-        testing_env = args.get(TEST_ENV, False)
-        if testing_env == '0':
-            testing_env = False
+        # pw_reset decides whether the test front end is allowed.
+        testing_env = str(args.get(TEST_ENV, '')).strip().lower() in (
+            '1', 'true')
         try:
             pwr.send_pw_reset(tok, email, seconds, testing_env=testing_env)
         except ValueError:
