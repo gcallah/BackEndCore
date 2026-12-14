@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
+import sqlalchemy as sqla
 from icecream import ic
 
 import backendcore.data.databases.sql_connect as sql
@@ -120,6 +121,29 @@ def test_read_one(sqltobj, table_with_docs):
 def test_get_collect(sqltobj, empty_table):
     res = sqltobj.get_collect(empty_table.name)
     assert res is not None
+
+
+def test_get_collect_table_made_elsewhere(sqltobj):
+    """
+    A table created after we connected (as by another process) is found,
+    not reported missing.
+    """
+    nm = 'made_elsewhere'
+    engine = sqltobj._get_engine()
+    with engine.begin() as conn:
+        conn.execute(sqla.text(f'CREATE TABLE {nm} (_id INTEGER, x TEXT)'))
+        conn.execute(sqla.text(f"INSERT INTO {nm} VALUES (1, 'hello')"))
+    try:
+        assert sqltobj.get_collect(nm) is not None
+        assert sqltobj.read(TEST_DB, nm)[0]['x'] == 'hello'
+    finally:
+        with engine.begin() as conn:
+            conn.execute(sqla.text(f'DROP TABLE {nm}'))
+        sqltobj._clear_mdata()
+
+
+def test_get_collect_missing_table(sqltobj):
+    assert sqltobj.get_collect('no_such_table_anywhere') is None
 
 
 def test_update_one_doc(sqltobj, table_with_docs):

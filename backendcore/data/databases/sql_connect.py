@@ -199,9 +199,22 @@ class SqlDB():
         self.mdata.create_all(engine)
         return new_table
 
+    def _reflect_table(self, clct_nm: str):
+        """
+        The table `clct_nm` if it exists in the database now, else None.
+        """
+        if not sqla.inspect(engine).has_table(clct_nm):
+            return None
+        self.mdata.reflect(engine, only=[clct_nm])
+        return self.mdata.tables.get(clct_nm)
+
     def get_collect(self, clct_nm: str, doc=None, create_if_none=False):
         doc = {} if doc is None else doc
         clct = self.mdata.tables.get(clct_nm)
+        if clct is None:
+            # Another process may have created it since we connected:
+            # look again before deciding it doesn't exist.
+            clct = self._reflect_table(clct_nm)
         if clct is not None:
             # clct = self._add_extra_flds_from_doc(clct, doc)
             return clct

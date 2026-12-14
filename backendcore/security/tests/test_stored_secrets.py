@@ -82,7 +82,7 @@ def test_protocol_migration():
         assert sm.hash_stored_secrets() == 0  # nothing left to do
     finally:
         dbc.delete(sm.SEC_DB, sm.SEC_COLLECT, {sm.PROT_NM: name})
-        sm.protocols.clear()
+        sm.invalidate()
 
 
 def _user():

@@ -4,6 +4,9 @@ Each protocol has a unique name.
 Attempts to add a name a second time will fail with a ValueError.
 """
 import logging
+import os
+import threading
+import time
 from copy import deepcopy
 from functools import wraps
 
@@ -56,7 +59,69 @@ VALID_ACTIONS = [
 
 SEC_DB = get_client_db()
 
+# The protocol cache: name -> SecProtocol. Reloaded from the DB once it
+# is older than cache_seconds(), or right after this process changes a
+# stored protocol, so other processes' changes show up without a restart.
+# Rebound (never cleared) on reload, so readers never see it half-full.
 protocols = {}
+# Protocols registered in code with add() (not stored): kept on reload.
+_local = {}
+_loaded_at = None  # time.monotonic() of the last load; None: must load
+_load_lock = threading.Lock()
+
+PROTOCOL_CACHE_SECONDS = 'PROTOCOL_CACHE_SECONDS'
+DEF_CACHE_SECONDS = 60
+
+
+def cache_seconds() -> float:
+    """
+    How long loaded protocols are trusted before re-reading the DB:
+    PROTOCOL_CACHE_SECONDS, default 60. 0 means re-read on every use.
+    """
+    try:
+        return max(0.0, float(os.environ.get(PROTOCOL_CACHE_SECONDS,
+                                             DEF_CACHE_SECONDS)))
+    except ValueError:
+        return DEF_CACHE_SECONDS
+
+
+def _is_stale() -> bool:
+    return (_loaded_at is None
+            or time.monotonic() - _loaded_at >= cache_seconds())
+
+
+def invalidate() -> None:
+    """
+    Make the next use of the protocols re-read them from the DB.
+    """
+    global _loaded_at
+    _loaded_at = None
+
+
+def _reload() -> None:
+    """
+    Re-read the stored protocols, keeping those registered in code.
+    If the DB can't be read but an earlier load worked, keep serving
+    that (until the next try, cache_seconds() later) rather than fail.
+    """
+    global protocols, _loaded_at
+    with _load_lock:
+        try:
+            fresh = {}
+            for protocol_json in dbc.read(SEC_DB, SEC_COLLECT, no_id=True):
+                prot = protocol_from_json(protocol_json)
+                fresh[prot.get_name()] = prot
+        except Exception:
+            if _loaded_at is None and not protocols:
+                raise
+            logger.exception('Could not reload security protocols: '
+                             'using the ones loaded earlier.')
+            _loaded_at = time.monotonic()
+            return
+        for name, prot in _local.items():
+            fresh.setdefault(name, prot)  # the stored copy wins
+        protocols = fresh
+        _loaded_at = time.monotonic()
 
 
 def needs_protocols(fn):
@@ -67,8 +132,8 @@ def needs_protocols(fn):
     """
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        if not protocols:
-            fetch_all()  # this will set the global
+        if _is_stale():
+            _reload()
         return fn(*args, **kwargs)
     return wrapper
 
@@ -330,6 +395,7 @@ class SecProtocol(object):
                                        filter_fld_val=self.name,
                                        list_nm=action_list,
                                        new_list_item=user_id)
+                    invalidate()
             else:
                 raise ValueError(f'{action} is not a valid action')
 
@@ -346,6 +412,7 @@ class SecProtocol(object):
                                          filter_fld_val=self.name,
                                          list_nm=action_list,
                                          new_list_item=user_id)
+                    invalidate()
             else:
                 raise ValueError(f'{action} is not a valid action')
 
@@ -380,22 +447,34 @@ def is_valid_user(prot_name: str, action: str, user: str):
     return valid
 
 
+@needs_protocols
 def add(protocol):
+    """
+    Registers a protocol in this process only (use add_to_db() to store
+    one). It survives reloads from the DB.
+    """
     if not isinstance(protocol, SecProtocol):
         raise TypeError(f'Invalid type for protocol: {type=}')
     name = protocol.get_name()
     if name in protocols:
         raise ValueError(f"Can't add duplicate name to protocols: {name=}")
+    _local[name] = protocol
     protocols[name] = protocol
 
 
+@needs_protocols
 def exists(name):
     return name in protocols
 
 
 @needs_protocols
 def delete(name):
+    """
+    Removes a protocol from this process's cache. A stored protocol comes
+    back on the next reload: delete it from the DB to remove it for good.
+    """
     if name in protocols:
+        _local.pop(name, None)
         del protocols[name]
     else:
         raise ValueError(f'Attempt to delete non-existent protocol: {name=}')
@@ -437,12 +516,11 @@ def protocol_from_json(protocol_json):
 
 def fetch_all() -> None:
     """
-    Gets all the security protocols from the db and puts them in protocols
+    Loads the security protocols from the DB, if they aren't loaded or
+    are older than cache_seconds().
     """
-    if len(protocols) < 1:
-        data_list = dbc.read(SEC_DB, SEC_COLLECT, no_id=True)
-        for protocol_json in data_list:
-            add(protocol_from_json(protocol_json))
+    if _is_stale():
+        _reload()
 
 
 def hash_stored_secrets() -> int:
@@ -460,17 +538,15 @@ def hash_stored_secrets() -> int:
             dbc.update(SEC_DB, SEC_COLLECT, {PROT_NM: stored[PROT_NM]},
                        changes)
             rewritten += 1
-    protocols.clear()  # so the next use reloads them
+    invalidate()  # so the next use reloads them
     return rewritten
 
 
-@needs_protocols
-def refresh_all() -> bool:
+def refresh_all() -> None:
     """
-    Clears the sec manager dict before calling fetch_all
+    Re-reads the protocols from the DB now.
     """
-    protocols.clear()
-    return fetch_all()
+    _reload()
 
 
 @needs_protocols
@@ -480,6 +556,7 @@ def add_to_db(protocol):
         ret = dbc.create(SEC_DB, SEC_COLLECT, protocol.to_json())
     except Exception:
         logger.exception('Could not add security protocol to the DB.')
+    invalidate()  # so this process sees it at once
     return ret
 
 

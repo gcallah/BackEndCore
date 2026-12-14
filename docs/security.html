@@ -53,14 +53,17 @@ Protocols live in the client's database (collection
 <code>security_protocols</code>), with their pass phrase, API keys and codes
 stored only as hashes; <code>hash_stored_secrets()</code> migrates protocols
 saved as plain text by older versions. <code>is_permitted()</code> is the single
-question application code asks.</li>
+question application code asks. Each process caches the protocols and re-reads
+them once they are older than <code>PROTOCOL_CACHE_SECONDS</code> (default 60;
+0 re-reads on every check), and at once after it changes a stored protocol
+itself, so changes take effect without a restart.</li>
 <li><strong>settings.py</strong>, <strong>utils.py</strong>,
 <strong>constants.py</strong>: TTLs (<code>AUTH_KEY_TTL</code>,
 <code>PW_RESET_TOK_TTL</code>, in minutes), salt generation and UTC time
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 114 test functions in 9 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 123 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -175,6 +178,12 @@ helpers.</li>
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/sec_manager.py">sec_manager.py</a></h3>
 <p class="moddoc">Manager of security protocols. Each protocol has a unique name. Attempts to add a name a second time will fail with a ValueError.</p>
 <dl>
+<dt><span class="kind">def</span> <code>cache_seconds()</code></dt>
+<dd>How long loaded protocols are trusted before re-reading the DB: PROTOCOL_CACHE_SECONDS, default 60. 0 means re-read on every use.
+</dd>
+<dt><span class="kind">def</span> <code>invalidate()</code></dt>
+<dd>Make the next use of the protocols re-read them from the DB.
+</dd>
 <dt><span class="kind">def</span> <code>needs_protocols(fn)</code></dt>
 <dd>Should be used to decorate any function that directly uses the protocols. Functions that call functions that use the protocols don't need this decorator.
 </dd>
@@ -217,13 +226,13 @@ helpers.</li>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>add(protocol)</code></dt>
-<dd>
+<dd>Registers a protocol in this process only (use add_to_db() to store one). It survives reloads from the DB.
 </dd>
 <dt><span class="kind">def</span> <code>exists(name)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>delete(name)</code></dt>
-<dd>
+<dd>Removes a protocol from this process's cache. A stored protocol comes back on the next reload: delete it from the DB to remove it for good.
 </dd>
 <dt><span class="kind">def</span> <code>checks_from_json(check_json)</code></dt>
 <dd>Takes the output from the db for the check and turns it into a check object.
@@ -232,13 +241,13 @@ helpers.</li>
 <dd>Takes the output from the db and turns it into a protocol object. There is only one key in the main json: it is the name of the protocol.
 </dd>
 <dt><span class="kind">def</span> <code>fetch_all()</code></dt>
-<dd>Gets all the security protocols from the db and puts them in protocols
+<dd>Loads the security protocols from the DB, if they aren't loaded or are older than cache_seconds().
 </dd>
 <dt><span class="kind">def</span> <code>hash_stored_secrets()</code></dt>
 <dd>One-off migration: rewrites stored protocols whose pass phrase, API keys or codes are still plain text, so only hashes are stored. Safe to run repeatedly. Returns how many protocols it rewrote.
 </dd>
 <dt><span class="kind">def</span> <code>refresh_all()</code></dt>
-<dd>Clears the sec manager dict before calling fetch_all
+<dd>Re-reads the protocols from the DB now.
 </dd>
 <dt><span class="kind">def</span> <code>add_to_db(protocol)</code></dt>
 <dd>
