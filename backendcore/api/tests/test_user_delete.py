@@ -85,8 +85,9 @@ def test_delete_with_unknown_key(user):
     assert usr.exists(email)
 
 
-@patch(IS_PERMITTED, autospec=True, side_effect=ValueError('No protocol'))
-def test_delete_other_user_without_protocol(mock_is_permitted, user,
+@patch('backendcore.security.sec_manager.fetch_by_key', autospec=True,
+       return_value=None)
+def test_delete_other_user_without_protocol(mock_fetch_by_key, user,
                                             other_user):
     """
     Another user's valid key may not delete you unless the delete_users

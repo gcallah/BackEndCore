@@ -113,21 +113,21 @@ def test_is_sec_checks_valid_user_by_default():
     assert sm.NO_USERS_SEC_CHECKS.is_valid_user('Any user should be valid', '')
 
 
-UQRY = 'backendcore.users.query'
-FETCH_BY_AUTH_KEY = f'{UQRY}.fetch_id_by_auth_key'
+# Auth-key checks use auth_key.is_valid_key (owner and expiry):
+VALID_KEY = 'backendcore.security.auth_key.is_valid_key'
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_is_sec_checks_valid_auth_key(mock_auth_key):
     assert GOOD_SEC_CHECKS.is_valid_auth_key(sm.TEST_EMAIL, TEST_AUTH_KEY)
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value='bademail.com')
+@patch(VALID_KEY, autospec=True, return_value=False)
 def test_is_sec_checks_not_valid_auth_key(mock_auth_key):
     assert not GOOD_SEC_CHECKS.is_valid_auth_key(sm.TEST_EMAIL, TEST_AUTH_KEY)
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_sec_checks_is_permitted(mock_auth_key):
     assert GOOD_SEC_CHECKS.is_permitted(
         sm.TEST_EMAIL,
@@ -212,7 +212,7 @@ def test_protocol_str():
     assert (isinstance(str(GOOD_PROTOCOL), str))
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_protocol_is_permitted(mock_auth_key):
     assert GOOD_PROTOCOL.is_permitted(sm.CREATE, sm.TEST_EMAIL,
                                       {sm.VALIDATE_USER:
@@ -291,7 +291,7 @@ def test_delete_missing():
         sm.delete('Will not find this protocol!')
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_is_permitted(mock_auth_key, temp_protocol):
     assert sm.is_permitted(TEST_NAME,
                            sm.CREATE,
@@ -305,7 +305,7 @@ def test_is_not_permitted_bad_email(temp_protocol):
     assert not sm.is_permitted(TEST_NAME, sm.CREATE, user_id='Bad email')
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_is_not_permitted_bad_phrase(mock_auth_key, temp_protocol):
     assert not sm.is_permitted(TEST_NAME, sm.CREATE, user_id=sm.TEST_EMAIL,
                                phrase='Bad phrase')
@@ -317,7 +317,7 @@ def test_checks_from_json():
     assert checks.is_valid_user(sm.TEST_EMAIL, sm.TEST_EMAIL)
 
 
-@patch(f'{FETCH_BY_AUTH_KEY}', autospec=True, return_value=sm.TEST_EMAIL)
+@patch(VALID_KEY, autospec=True, return_value=True)
 def test_protocol_from_json(mock_fetch_by_auth):
     test_json = GOOD_PROTOCOL.to_json()
     protocol = sm.protocol_from_json(test_json)

@@ -46,9 +46,9 @@ def test_unknown_auth_key_is_unauthorized(mock_fetch_id):
 
 @patch('backendcore.users.query.fetch_id_by_auth_key', autospec=True,
        return_value='reader@example.com')
-@patch(f'{SEC_MANAGER}.is_permitted', autospec=True,
-       side_effect=ValueError('Unknown protocol'))
-def test_missing_protocol_is_forbidden(mock_is_permitted, mock_fetch_id):
+@patch('backendcore.security.sec_manager.fetch_by_key', autospec=True,
+       return_value=None)
+def test_missing_protocol_is_forbidden(mock_fetch_by_key, mock_fetch_id):
     resp = TEST_CLIENT.get(URL, headers={AUTH: 'some key'})
     assert resp.status_code == FORBIDDEN
 

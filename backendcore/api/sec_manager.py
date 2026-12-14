@@ -64,9 +64,7 @@ class IsPermitted(Resource):
         caller_id, auth_key = acmn.require_caller(request)
         if normalize_email(user) != caller_id:
             raise wz.Forbidden('You may only ask about yourself.')
-        try:
-            permitted = sm.is_permitted(protocol, action, caller_id,
-                                        auth_key)
-        except ValueError:
-            permitted = False
+        permitted = (sm.is_valid_action(action)
+                     and sm.is_permitted(protocol, action, caller_id,
+                                         auth_key))
         return {IS_PERMITTED: permitted}

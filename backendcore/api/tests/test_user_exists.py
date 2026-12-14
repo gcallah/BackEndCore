@@ -60,8 +60,9 @@ def test_expired_key(user):
         assert _get(email, key).status_code == UNAUTHORIZED
 
 
-@patch(IS_PERMITTED, autospec=True, side_effect=ValueError('No protocol'))
-def test_others_same_answer_exists_or_not(mock_is_permitted, user,
+@patch('backendcore.security.sec_manager.fetch_by_key', autospec=True,
+       return_value=None)
+def test_others_same_answer_exists_or_not(mock_fetch_by_key, user,
                                           other_user):
     """
     Without read_users, asking about a real account and a made-up one

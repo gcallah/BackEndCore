@@ -227,7 +227,10 @@ Protocols live in the client's database (collection
 <code>security_protocols</code>), with their pass phrase, API keys and codes
 stored only as hashes; <code>hash_stored_secrets()</code> migrates protocols
 saved as plain text by older versions. <code>is_permitted()</code> is the single
-question application code asks. Each process caches the protocols and re-reads
+question application code asks: it returns <code>False</code> for any ordinary
+refusal (unknown protocol, missing or expired credentials) and raises
+<code>ValueError</code> only for an action that isn't <code>create</code>,
+<code>read</code>, <code>update</code> or <code>delete</code>. Each process caches the protocols and re-reads
 them once they are older than <code>PROTOCOL_CACHE_SECONDS</code> (default 60;
 0 re-reads on every check), and at once after it changes a stored protocol
 itself, so changes take effect without a restart.</li>

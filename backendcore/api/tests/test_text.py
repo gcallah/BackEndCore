@@ -60,9 +60,10 @@ def test_delete_without_auth_key_is_forbidden():
     assert resp.status_code == FORBIDDEN
 
 
-@patch(f'{SEC_MANAGER}.is_permitted', autospec=True,
-       side_effect=ValueError('Value missing for auth_key'))
-def test_update_missing_credentials_is_forbidden(mock_is_permitted):
+def test_update_missing_credentials_is_forbidden():
+    """
+    No auth key: the real is_permitted() refuses (it used to raise).
+    """
     resp = TEST_CLIENT.put(UPDATE_URL, json={**NEW_TEXT, EDITOR: 'a@b.com'})
     assert resp.status_code == FORBIDDEN
 

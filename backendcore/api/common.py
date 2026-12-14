@@ -138,14 +138,9 @@ def require_caller(request):
 def check_permitted(protocol: str, action: str, user_id, auth_key) -> None:
     """
     Raise Forbidden unless security protocol `protocol` permits `action`.
-    Missing credentials, or a protocol that isn't set up, make
-    `is_permitted()` raise ValueError: that is a refusal, not a server
-    error.
+    (A protocol that isn't set up permits nothing.)
     """
-    try:
-        permitted = sm.is_permitted(protocol, action, user_id=user_id,
-                                    auth_key=auth_key)
-    except ValueError:
-        permitted = False
+    permitted = sm.is_permitted(protocol, action, user_id=user_id,
+                                auth_key=auth_key)
     if not permitted:
         raise wz.Forbidden(NOT_PERMITTED)

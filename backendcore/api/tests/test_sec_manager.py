@@ -138,9 +138,9 @@ def test_security_manager_is_not_permitted(mock_is_permitted, mock_fetch_id):
 
 
 @patch(FETCH_ID, autospec=True, return_value=ADMIN)
-@patch(f"{SEC_MANAGER}.is_permitted", autospec=True,
-       side_effect=ValueError("Unknown protocol: prot_name='a_protocol'"))
-def test_is_permitted_unknown_protocol(mock_is_permitted, mock_fetch_id):
+@patch('backendcore.security.sec_manager.fetch_by_key', autospec=True,
+       return_value=None)
+def test_is_permitted_unknown_protocol(mock_fetch_by_key, mock_fetch_id):
     """
     An unknown protocol is just "not permitted": no 406 naming it.
     """
@@ -161,3 +161,14 @@ def test_is_permitted_only_about_yourself(mock_is_permitted, mock_fetch_id):
                            headers=ADMIN_HDR)
     assert resp.status_code == FORBIDDEN
     mock_is_permitted.assert_not_called()
+
+
+@patch(FETCH_ID, autospec=True, return_value=ADMIN)
+def test_is_permitted_invalid_action(mock_fetch_id):
+    """
+    An invalid action from the URL is "not permitted", not an error.
+    """
+    url = f'{ep.SEC_MANAGER_IS_PERMITTED_W_NS}/a_protocol/raed/{ADMIN}'
+    resp = TEST_CLIENT.get(url, headers=ADMIN_HDR)
+    assert resp.status_code == OK
+    assert resp.json == {ep.IS_PERMITTED: False}

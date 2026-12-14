@@ -77,7 +77,7 @@ parsing and reading the auth key from headers) that every namespace shares.</p>
 ./all_local.sh      # local MongoDB
 DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 
-<p class="tests">Tests: 84 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 85 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/api/tests"><code>backendcore/api/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="__init__">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/api/__init__.py">__init__.py</a></h3>
@@ -123,7 +123,7 @@ DATABASE=sqlite_mem ./local.sh   # in-memory SQLite, no Mongo needed</pre>
 <dd>Returns (user_id, auth_key) for the caller of a protected route. Raises Unauthorized (401) when the auth key is missing, expired, or belongs to no user: only a known caller gets as far as a protocol check (403). Otherwise, a protocol action left with no checks would let any non-empty header through.
 </dd>
 <dt><span class="kind">def</span> <code>check_permitted(protocol, action, user_id, auth_key)</code></dt>
-<dd>Raise Forbidden unless security protocol `protocol` permits `action`. Missing credentials, or a protocol that isn't set up, make `is_permitted()` raise ValueError: that is a refusal, not a server error.
+<dd>Raise Forbidden unless security protocol `protocol` permits `action`. (A protocol that isn't set up permits nothing.)
 </dd>
 </dl>
 </section>

@@ -53,7 +53,10 @@ Protocols live in the client's database (collection
 <code>security_protocols</code>), with their pass phrase, API keys and codes
 stored only as hashes; <code>hash_stored_secrets()</code> migrates protocols
 saved as plain text by older versions. <code>is_permitted()</code> is the single
-question application code asks. Each process caches the protocols and re-reads
+question application code asks: it returns <code>False</code> for any ordinary
+refusal (unknown protocol, missing or expired credentials) and raises
+<code>ValueError</code> only for an action that isn't <code>create</code>,
+<code>read</code>, <code>update</code> or <code>delete</code>. Each process caches the protocols and re-reads
 them once they are older than <code>PROTOCOL_CACHE_SECONDS</code> (default 60;
 0 re-reads on every check), and at once after it changes a stored protocol
 itself, so changes take effect without a restart.</li>
@@ -63,7 +66,7 @@ itself, so changes take effect without a restart.</li>
 helpers.</li>
 </ul>
 
-<p class="tests">Tests: 123 test functions in 10 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
+<p class="tests">Tests: 129 test functions in 11 files under <a href="https://github.com/gcallah/BackEndCore/tree/main/backendcore/security/tests"><code>backendcore/security/tests/</code></a>. Run them with <code>make tests</code> in that directory.</p>
 <h2 id="reference">Module reference</h2>
 <section class="module" id="api_key">
 <h3><a href="https://github.com/gcallah/BackEndCore/blob/main/backendcore/security/api_key.py">api_key.py</a></h3>
@@ -195,7 +198,7 @@ helpers.</li>
 <ul class="methods">
 <li><code>.to_json()</code></li>
 <li><code>.to_public_json()</code> — Like to_json(), minus the secrets (pass phrase, API keys, codes): for API responses. to_json() is for storing in the DB.</li>
-<li><code>.is_valid_auth_key(user_id, auth_key)</code></li>
+<li><code>.is_valid_auth_key(user_id, auth_key)</code> — Is `auth_key` this user's current, unexpired key? Missing values are simply not valid.</li>
 <li><code>.is_valid_api_key(user_id, api_key)</code></li>
 <li><code>.is_valid_pass_phrase(user_id, pass_phrase)</code></li>
 <li><code>.is_valid_user(user_id, user)</code> — This method gets the user twice so the others can get it once!</li>
@@ -210,20 +213,20 @@ helpers.</li>
 <li><code>.to_json()</code></li>
 <li><code>.to_public_json()</code> — Like to_json(), minus each action's secrets: for API responses.</li>
 <li><code>.get_name()</code></li>
-<li><code>.is_permitted(action, user_id, check_vals)</code></li>
+<li><code>.is_permitted(action, user_id, check_vals)</code> — Raises ValueError for an action that isn't create, read, update or delete: a programming error, never "permitted".</li>
 <li><code>.is_valid_user(action, user_id)</code> — Must pass user_id to the action twice!</li>
 <li><code>.add_user(user_id, actions)</code></li>
 <li><code>.delete_user(user_id, actions)</code></li>
 </ul>
 </dd>
 <dt><span class="kind">def</span> <code>is_permitted(prot_name, action, user_id, auth_key, api_key, phrase, code)</code></dt>
-<dd>
+<dd>May this caller perform `action` under protocol `prot_name`? Any ordinary refusal is False: an unknown protocol, a missing user, or missing or wrong credentials. Only a programming error raises: ValueError for an action that isn't create, read, update or delete.
 </dd>
 <dt><span class="kind">def</span> <code>fetch_by_key(prot_name)</code></dt>
 <dd>
 </dd>
 <dt><span class="kind">def</span> <code>is_valid_user(prot_name, action, user)</code></dt>
-<dd>
+<dd>Is `user` on the protocol's user list for `action`? False for an unknown protocol (it used to be True).
 </dd>
 <dt><span class="kind">def</span> <code>add(protocol)</code></dt>
 <dd>Registers a protocol in this process only (use add_to_db() to store one). It survives reloads from the DB.

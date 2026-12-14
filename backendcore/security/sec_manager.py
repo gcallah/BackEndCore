@@ -24,7 +24,6 @@ from backendcore.common.clients import (
     get_client_db,
 )
 import backendcore.data.db_connect as dbc
-import backendcore.users.query as uqry
 
 import backendcore.security.api_key as apik
 import backendcore.security.auth_key as ak
@@ -140,6 +139,12 @@ def needs_protocols(fn):
 
 def is_valid_action(action: str):
     return action in VALID_ACTIONS
+
+
+def _check_action(action: str) -> None:
+    if not is_valid_action(action):
+        raise ValueError(f'Invalid action: {action!r}; must be one of '
+                         f'{VALID_ACTIONS}')
 
 
 def _code_values(codes):
@@ -261,8 +266,13 @@ class ActionChecks(object):
         return json_checks
 
     def is_valid_auth_key(self, user_id: str, auth_key: str) -> bool:
-        auth_user = uqry.fetch_id_by_auth_key(auth_key)
-        return user_id == auth_user
+        """
+        Is `auth_key` this user's current, unexpired key? Missing values
+        are simply not valid.
+        """
+        if not user_id or not auth_key:
+            return False
+        return ak.is_valid_key(user_id, auth_key)
 
     def is_valid_api_key(self, user_id: str, api_key: str) -> bool:
         return any(sh.verify_secret(api_key, stored)
@@ -366,21 +376,19 @@ class SecProtocol(object):
                      user_id: str,
                      check_vals: dict,
                      ) -> bool:
-        valid = True
-        if action in self.__dict__:
-            valid = self.__dict__[action].is_permitted(user_id,
-                                                       check_vals)
-        return valid
+        """
+        Raises ValueError for an action that isn't create, read, update
+        or delete: a programming error, never "permitted".
+        """
+        _check_action(action)
+        return getattr(self, action).is_permitted(user_id, check_vals)
 
     def is_valid_user(self, action: str, user_id: str) -> bool:
         """
         Must pass user_id to the action twice!
         """
-        valid = True
-        if action in self.__dict__:
-            valid = valid = self.__dict__[action].is_valid_user(user_id,
-                                                                user_id)
-        return valid
+        _check_action(action)
+        return getattr(self, action).is_valid_user(user_id, user_id)
 
     @needs_protocols
     def add_user(self, user_id: str, actions: list):
@@ -419,9 +427,18 @@ class SecProtocol(object):
 
 def is_permitted(prot_name, action, user_id: str = '', auth_key: str = '',
                  api_key: str = '', phrase: str = '', code: str = None):
+    """
+    May this caller perform `action` under protocol `prot_name`?
+    Any ordinary refusal is False: an unknown protocol, a missing user,
+    or missing or wrong credentials. Only a programming error raises:
+    ValueError for an action that isn't create, read, update or delete.
+    """
+    _check_action(action)
     prot = fetch_by_key(prot_name)
     if not prot:
-        raise ValueError(f'Unknown protocol: {prot_name=}')
+        logger.warning('Permission refused: unknown security protocol %r.',
+                       prot_name)
+        return False
     check_vals = {}
     if not user_id and auth_key:
         user_id = ak.fetch_user_id_by_key(auth_key)
@@ -440,11 +457,14 @@ def fetch_by_key(prot_name: str):
 
 
 def is_valid_user(prot_name: str, action: str, user: str):
-    valid = True
+    """
+    Is `user` on the protocol's user list for `action`? False for an
+    unknown protocol (it used to be True).
+    """
     prot = fetch_by_key(prot_name)
-    if prot:
-        valid = prot.is_valid_user(action, user)
-    return valid
+    if not prot:
+        return False
+    return prot.is_valid_user(action, user)
 
 
 @needs_protocols
