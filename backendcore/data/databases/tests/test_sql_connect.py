@@ -88,6 +88,32 @@ def test_create(sqltobj, empty_table):
     assert res is not None
 
 
+def test_create_returns_str_id(sqltobj, new_clct):
+    """Ids are handed out as strings, as Mongo's are."""
+    rec_id = sqltobj.create(TEST_DB, new_clct, dict(DEF_PAIR))
+    assert isinstance(rec_id, str)
+
+
+def test_read_gives_str_ids(sqltobj, table_with_docs):
+    recs = sqltobj.read(TEST_DB, table_with_docs.name)
+    assert recs
+    assert all(isinstance(rec[sql.OBJ_ID_NM], str) for rec in recs)
+
+
+def test_fetch_by_str_id(sqltobj, new_clct):
+    rec_id = sqltobj.create(TEST_DB, new_clct, dict(DEF_PAIR))
+    rec = sqltobj.fetch_by_id(TEST_DB, new_clct, rec_id)
+    assert rec[DEF_FLD] == DEF_VAL
+
+
+def test_update_by_id_filter(sqltobj, new_clct):
+    rec_id = sqltobj.create(TEST_DB, new_clct, dict(DEF_PAIR))
+    id_filter = sqltobj.create_id_filter(rec_id)
+    sqltobj.update(TEST_DB, new_clct, id_filter, {DEF_FLD: NEW_VAL})
+    rec = sqltobj.read_one(TEST_DB, new_clct, filters=id_filter)
+    assert rec[DEF_FLD] == NEW_VAL
+
+
 def test_create_table(sqltobj):
     new_table = sqltobj.create_table(TEST_COLLECT, TABLE_COLS)
     assert new_table is not None

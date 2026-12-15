@@ -96,6 +96,23 @@ def _to_sql_val(val):
     return val
 
 
+def _id_to_sql(val):
+    """
+    Ids are stored as integers but handed out as strings, as Mongo's
+    are, so accept either form coming in.
+    """
+    if isinstance(val, str) and val.isdigit():
+        return int(val)
+    return val
+
+
+def _fld_to_sql(fld_nm: str, val):
+    """Convert a field's value for storage."""
+    if fld_nm == OBJ_ID_NM:
+        return _id_to_sql(val)
+    return _to_sql_val(val)
+
+
 def _change_list(doc: dict, list_nm: str, change):
     """
     Applies `change` to the list at `list_nm` in `doc`, creating the
@@ -289,7 +306,7 @@ class SqlDB():
         doc_with_ids = self.add_ids(doc)
         docs = doc_with_ids if isinstance(doc_with_ids, list) \
             else [doc_with_ids]
-        rows = [{fld: _to_sql_val(val) for fld, val in d.items()}
+        rows = [{fld: _fld_to_sql(fld, val) for fld, val in d.items()}
                 for d in docs]
         collect = self.get_collect(clct_nm, doc=rows[0],
                                    create_if_none=True)
@@ -298,8 +315,8 @@ class SqlDB():
             conn.execute(sqla.insert(collect), rows)
             conn.commit()
         if isinstance(doc, dict):
-            return doc[OBJ_ID_NM]
-        return doc[0][OBJ_ID_NM]
+            return str(doc[OBJ_ID_NM])
+        return str(doc[0][OBJ_ID_NM])
 
     def add_ids(self, doc):
         if isinstance(doc, dict):
@@ -311,15 +328,21 @@ class SqlDB():
                 row[OBJ_ID_NM] = self._obj_id()
         return doc
 
+    def _row_to_doc(self, row) -> dict:
+        """
+        A row as a document, with its id as a string, as Mongo's are.
+        """
+        doc = dict(row)
+        if doc.get(OBJ_ID_NM) is not None:
+            doc[OBJ_ID_NM] = str(doc[OBJ_ID_NM])
+        return doc
+
     def _read_recs_to_objs(self, res):
         """
         Transforms results from a SELECT
         into an object with fields.
         """
-        all_docs = []
-        for doc in res.mappings().all():
-            all_docs.append(dict(doc))
-        return all_docs
+        return [self._row_to_doc(row) for row in res.mappings().all()]
 
     def _text_wrap(self, name):
         return sqla.text(f"\'{name}\'")
@@ -339,7 +362,7 @@ class SqlDB():
         for key, val in update_dict.items():
             field = self.get_field(clct, key, create_if_none=True,
                                    sample=val)
-            vals[field] = _to_sql_val(val)
+            vals[field] = _fld_to_sql(key, val)
         return vals
 
     def _filter_to_where(self, clct, stmt, filter=None, vals=None):
@@ -351,7 +374,7 @@ class SqlDB():
         for fld_nm, val in filter.items():
             field = self.get_field(clct, fld_nm, create_if_none=True,
                                    sample=val)
-            stmt = stmt.where(field == _to_sql_val(val))
+            stmt = stmt.where(field == _fld_to_sql(fld_nm, val))
         if vals is not None:
             stmt = stmt.values(self._update_dict_to_vals(clct, vals))
         return stmt
@@ -449,8 +472,12 @@ class SqlDB():
             return res[:(limit - 1)]
         return res
 
+    def create_id_filter(self, _id: str):
+        return {OBJ_ID_NM: _id}
+
     def fetch_by_id(self, db_nm, clct_nm, _id: str, no_id=False):
-        return self.read_one(db_nm, clct_nm, {OBJ_ID_NM: _id}, no_id)
+        return self.read_one(db_nm, clct_nm, self.create_id_filter(_id),
+                             no_id)
 
     def update(
         self,
